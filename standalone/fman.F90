@@ -55,7 +55,6 @@ module M_intrinsics
 implicit none
 private
 public help_intrinsics
-integer,save :: G_section=3
 contains
 !===================================================================================================================================
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()=
@@ -498,7 +497,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  abs(3fortran)', &
+'                              October 31, 2026                  abs(3fortran)', &
 '']
 
 shortname="abs"
@@ -685,7 +684,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                achar(3fortran)', &
+'                              October 31, 2026                achar(3fortran)', &
 '']
 
 shortname="achar"
@@ -779,7 +778,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 acos(3fortran)', &
+'                              October 31, 2026                 acos(3fortran)', &
 '']
 
 shortname="acos"
@@ -865,7 +864,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                acosd(3fortran)', &
+'                              October 31, 2026                acosd(3fortran)', &
 '']
 
 shortname="acosd"
@@ -939,7 +938,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                acosh(3fortran)', &
+'                              October 31, 2026                acosh(3fortran)', &
 '']
 
 shortname="acosh"
@@ -1040,7 +1039,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               acospi(3fortran)', &
+'                              October 31, 2026               acospi(3fortran)', &
 '']
 
 shortname="acospi"
@@ -1131,7 +1130,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              adjustl(3fortran)', &
+'                              October 31, 2026              adjustl(3fortran)', &
 '']
 
 shortname="adjustl"
@@ -1217,7 +1216,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              adjustr(3fortran)', &
+'                              October 31, 2026              adjustr(3fortran)', &
 '']
 
 shortname="adjustr"
@@ -1339,7 +1338,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                aimag(3fortran)', &
+'                              October 31, 2026                aimag(3fortran)', &
 '']
 
 shortname="aimag"
@@ -1432,7 +1431,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 aint(3fortran)', &
+'                              October 31, 2026                 aint(3fortran)', &
 '']
 
 shortname="aint"
@@ -1545,7 +1544,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  all(3fortran)', &
+'                              October 31, 2026                  all(3fortran)', &
 '']
 
 shortname="all"
@@ -1593,49 +1592,64 @@ textblock=[character(len=256) :: &
 'EXAMPLES', &
 '  Sample program:', &
 '', &
-'      program demo_allocated', &
-'      use,intrinsic :: iso_fortran_env, only : dp=>real64,sp=>real32', &
-'      implicit none', &
-'      real(kind=sp), allocatable :: x(:)', &
-'      character(len=256) :: message', &
-'      integer :: istat', &
-'       ! basics', &
-'        if( allocated(x)) then', &
-'            write(*,*)''do things if allocated''', &
-'        else', &
-'            write(*,*)''do things if not allocated''', &
-'        endif', &
+'        program demo_allocated', &
+'        use,intrinsic :: iso_fortran_env, only : dp=>real64,sp=>real32', &
+'        implicit none', &
+'        real(kind=sp), allocatable :: x(:)', &
+'        character(len=256) :: message', &
+'        integer :: istat', &
 '', &
-'        ! if already allocated, deallocate', &
-'        if ( allocated(x) ) deallocate(x,STAT=istat, ERRMSG=message )', &
-'        if(istat.ne.0)then', &
-'           write(*,*)trim(message)', &
-'           stop', &
-'        endif', &
+'          ! basics', &
+'           if( allocated(x)) then', &
+'               write(*,*)''already allocated ????''', &
+'               write(*,*)''SIZE(X)='',size(x)', &
+'           else', &
+'               write(*,*)''not allocated so allocate it''', &
+'               allocate(x(10))', &
+'           endif', &
 '', &
-'        ! only if not allocated, allocate', &
-'        if ( .not. allocated(x) ) allocate(x(20))', &
+'           ! how to test if already allocated, and deallocate if allocated', &
+'           if ( allocated(x) ) then', &
+'              write(*,*)''<warning> already allocated!''', &
+'              deallocate(x,STAT=istat, ERRMSG=message )', &
+'              if(istat.ne.0)then', &
+'                 write(*,*)trim(message)', &
+'                 stop', &
+'              endif', &
+'           endif', &
 '', &
-'       ! allocation and intent(out)', &
-'        call intentout(x)', &
-'        write(*,*)''note it is deallocated!'',allocated(x)', &
+'           ! only if not allocated, allocate', &
+'           if ( .not. allocated(x) ) allocate(x(20))', &
+'           write(*,*)''size of x() is now 10 or 20? It is '',size(x)', &
 '', &
-'        contains', &
+'          ! a little surprise is that there is no call to deallocate', &
+'          ! in the INTENTOUT(3) procedure but X will be deallocated', &
+'          ! after this call!', &
+'           call intentout(x)', &
+'           write(*,*)merge(''x is allocated  '',''x is deallocated'',allocated(x))', &
 '', &
-'        subroutine intentout(arr)', &
-'        ! note that if arr has intent(out) and is allocatable,', &
-'        ! arr is deallocated on entry', &
-'        real(kind=sp),intent(out),allocatable :: arr(:)', &
-'            write(*,*)''note it was allocated in calling program'',allocated(arr)', &
-'        end subroutine intentout', &
+'           contains', &
 '', &
-'      end program demo_allocated', &
+'           subroutine intentout(arr)', &
+'           ! note that if arr has intent(out) and is allocatable,', &
+'           ! arr is deallocated on entry', &
+'           real(kind=sp),intent(out),allocatable :: arr(:)', &
+'               write(*,''(a)'') &', &
+'               ''note ARR might be allocated in calling program but because'', &', &
+'               ''of intent(out) it will be deallocated on entry to this'', &', &
+'               ''procedure automatically''', &
+'           end subroutine intentout', &
+'', &
+'        end program demo_allocated', &
 '', &
 '  Results:', &
 '', &
-'       >  do things if not allocated', &
-'       >  note it was allocated in calling program F', &
-'       >  note it is deallocated! F', &
+'       > not allocated so allocate it', &
+'       > <warning> already allocated!', &
+'       > size of x() is now 10 or 20? It is 20', &
+'       > note ARR might be allocated in calling program but because', &
+'       > of intent(out) it will be deallocated on entry to this', &
+'       > procedure automatically', &
 '', &
 'STANDARD', &
 '  Fortran 95. allocatable scalar entities were added in Fortran 2003.', &
@@ -1645,7 +1659,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            allocated(3fortran)', &
+'                              October 31, 2026            allocated(3fortran)', &
 '']
 
 shortname="allocated"
@@ -1764,7 +1778,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                anint(3fortran)', &
+'                              October 31, 2026                anint(3fortran)', &
 '']
 
 shortname="anint"
@@ -1923,7 +1937,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  any(3fortran)', &
+'                              October 31, 2026                  any(3fortran)', &
 '']
 
 shortname="any"
@@ -2038,7 +2052,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 asin(3fortran)', &
+'                              October 31, 2026                 asin(3fortran)', &
 '']
 
 shortname="asin"
@@ -2170,7 +2184,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                asind(3fortran)', &
+'                              October 31, 2026                asind(3fortran)', &
 '']
 
 shortname="asind"
@@ -2244,7 +2258,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                asinh(3fortran)', &
+'                              October 31, 2026                asinh(3fortran)', &
 '']
 
 shortname="asinh"
@@ -2369,7 +2383,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               asinpi(3fortran)', &
+'                              October 31, 2026               asinpi(3fortran)', &
 '']
 
 shortname="asinpi"
@@ -2870,7 +2884,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            associate(7fortran)', &
+'                              October 31, 2026            associate(7fortran)', &
 '']
 
 shortname="associate"
@@ -2990,7 +3004,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026           associated(3fortran)', &
+'                              October 31, 2026           associated(3fortran)', &
 '']
 
 shortname="associated"
@@ -3169,7 +3183,7 @@ textblock=[character(len=256) :: &
 '     (https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) Fortran', &
 '     intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                atan2(3fortran)', &
+'                              October 31, 2026                atan2(3fortran)', &
 '']
 
 shortname="atan2"
@@ -3341,7 +3355,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               atan2d(3fortran)', &
+'                              October 31, 2026               atan2d(3fortran)', &
 '']
 
 shortname="atan2d"
@@ -3499,7 +3513,7 @@ textblock=[character(len=256) :: &
 'RESOURCES', &
 '  o  arctan:wikipedia Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              atan2pi(3fortran)', &
+'                              October 31, 2026              atan2pi(3fortran)', &
 '']
 
 shortname="atan2pi"
@@ -3648,7 +3662,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 atan(3fortran)', &
+'                              October 31, 2026                 atan(3fortran)', &
 '']
 
 shortname="atan"
@@ -3735,7 +3749,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                atand(3fortran)', &
+'                              October 31, 2026                atand(3fortran)', &
 '']
 
 shortname="atand"
@@ -3801,7 +3815,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                atanh(3fortran)', &
+'                              October 31, 2026                atanh(3fortran)', &
 '']
 
 shortname="atanh"
@@ -3889,7 +3903,7 @@ textblock=[character(len=256) :: &
 'RESOURCES', &
 '  o  wikipedia: inverse trigonometric functions', &
 '', &
-'                               August 19, 2026               atanpi(3fortran)', &
+'                              October 31, 2026               atanpi(3fortran)', &
 '']
 
 shortname="atanpi"
@@ -4007,7 +4021,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_add(3fortran)', &
+'                              October 31, 2026           atomic_add(3fortran)', &
 '']
 
 shortname="atomic_add"
@@ -4109,7 +4123,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_and(3fortran)', &
+'                              October 31, 2026           atomic_and(3fortran)', &
 '']
 
 shortname="atomic_and"
@@ -4212,7 +4226,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_cas(3fortran)', &
+'                              October 31, 2026           atomic_cas(3fortran)', &
 '']
 
 shortname="atomic_cas"
@@ -4306,7 +4320,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        atomic_define(3fortran)', &
+'                              October 31, 2026        atomic_define(3fortran)', &
 '']
 
 shortname="atomic_define"
@@ -4466,7 +4480,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026     atomic_fetch_add(3fortran)', &
+'                              October 31, 2026     atomic_fetch_add(3fortran)', &
 '']
 
 shortname="atomic_fetch_add"
@@ -4566,7 +4580,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026     atomic_fetch_and(3fortran)', &
+'                              October 31, 2026     atomic_fetch_and(3fortran)', &
 '']
 
 shortname="atomic_fetch_and"
@@ -4663,7 +4677,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026      atomic_fetch_or(3fortran)', &
+'                              October 31, 2026      atomic_fetch_or(3fortran)', &
 '']
 
 shortname="atomic_fetch_or"
@@ -4767,7 +4781,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026     atomic_fetch_xor(3fortran)', &
+'                              October 31, 2026     atomic_fetch_xor(3fortran)', &
 '']
 
 shortname="atomic_fetch_xor"
@@ -4866,7 +4880,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            atomic_or(3fortran)', &
+'                              October 31, 2026            atomic_or(3fortran)', &
 '']
 
 shortname="atomic_or"
@@ -4968,7 +4982,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_ref(3fortran)', &
+'                              October 31, 2026           atomic_ref(3fortran)', &
 '']
 
 shortname="atomic_ref"
@@ -5064,7 +5078,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_xor(3fortran)', &
+'                              October 31, 2026           atomic_xor(3fortran)', &
 '']
 
 shortname="atomic_xor"
@@ -5193,7 +5207,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            backspace(7fortran)', &
+'                              October 31, 2026            backspace(7fortran)', &
 '']
 
 shortname="backspace"
@@ -5255,7 +5269,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_j0(3fortran)', &
+'                              October 31, 2026            bessel_j0(3fortran)', &
 '']
 
 shortname="bessel_j0"
@@ -5316,7 +5330,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_j1(3fortran)', &
+'                              October 31, 2026            bessel_j1(3fortran)', &
 '']
 
 shortname="bessel_j1"
@@ -5411,7 +5425,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_jn(3fortran)', &
+'                              October 31, 2026            bessel_jn(3fortran)', &
 '']
 
 shortname="bessel_jn"
@@ -5472,7 +5486,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_y0(3fortran)', &
+'                              October 31, 2026            bessel_y0(3fortran)', &
 '']
 
 shortname="bessel_y0"
@@ -5532,7 +5546,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_y1(3fortran)', &
+'                              October 31, 2026            bessel_y1(3fortran)', &
 '']
 
 shortname="bessel_y1"
@@ -5627,7 +5641,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_yn(3fortran)', &
+'                              October 31, 2026            bessel_yn(3fortran)', &
 '']
 
 shortname="bessel_yn"
@@ -5785,7 +5799,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  bge(3fortran)', &
+'                              October 31, 2026                  bge(3fortran)', &
 '']
 
 shortname="bge"
@@ -5890,7 +5904,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  bgt(3fortran)', &
+'                              October 31, 2026                  bgt(3fortran)', &
 '']
 
 shortname="bgt"
@@ -5976,7 +5990,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             bit_size(3fortran)', &
+'                              October 31, 2026             bit_size(3fortran)', &
 '']
 
 shortname="bit_size"
@@ -6070,7 +6084,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  ble(3fortran)', &
+'                              October 31, 2026                  ble(3fortran)', &
 '']
 
 shortname="ble"
@@ -6194,7 +6208,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                block(7fortran)', &
+'                              October 31, 2026                block(7fortran)', &
 '']
 
 shortname="block"
@@ -6282,7 +6296,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  blt(3fortran)', &
+'                              October 31, 2026                  blt(3fortran)', &
 '']
 
 shortname="blt"
@@ -6413,7 +6427,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                btest(3fortran)', &
+'                              October 31, 2026                btest(3fortran)', &
 '']
 
 shortname="btest"
@@ -6505,7 +6519,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         c_associated(3fortran)', &
+'                              October 31, 2026         c_associated(3fortran)', &
 '']
 
 shortname="c_associated"
@@ -6741,7 +6755,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              ceiling(3fortran)', &
+'                              October 31, 2026              ceiling(3fortran)', &
 '']
 
 shortname="ceiling"
@@ -6810,7 +6824,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          c_f_pointer(3fortran)', &
+'                              October 31, 2026          c_f_pointer(3fortran)', &
 '']
 
 shortname="c_f_pointer"
@@ -6880,7 +6894,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026      c_f_procpointer(3fortran)', &
+'                              October 31, 2026      c_f_procpointer(3fortran)', &
 '']
 
 shortname="c_f_procpointer"
@@ -6948,7 +6962,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             c_funloc(3fortran)', &
+'                              October 31, 2026             c_funloc(3fortran)', &
 '']
 
 shortname="c_funloc"
@@ -7077,7 +7091,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 char(3fortran)', &
+'                              October 31, 2026                 char(3fortran)', &
 '']
 
 shortname="char"
@@ -7132,7 +7146,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                c_loc(3fortran)', &
+'                              October 31, 2026                c_loc(3fortran)', &
 '']
 
 shortname="c_loc"
@@ -7263,7 +7277,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                close(7fortran)', &
+'                              October 31, 2026                close(7fortran)', &
 '']
 
 shortname="close"
@@ -7552,7 +7566,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                cmplx(3fortran)', &
+'                              October 31, 2026                cmplx(3fortran)', &
 '']
 
 shortname="cmplx"
@@ -7614,7 +7628,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         co_broadcast(3fortran)', &
+'                              October 31, 2026         co_broadcast(3fortran)', &
 '']
 
 shortname="co_broadcast"
@@ -7728,7 +7742,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               co_max(3fortran)', &
+'                              October 31, 2026               co_max(3fortran)', &
 '']
 
 shortname="co_max"
@@ -7791,7 +7805,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               co_min(3fortran)', &
+'                              October 31, 2026               co_min(3fortran)', &
 '']
 
 shortname="co_min"
@@ -7979,7 +7993,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 202command_argument_count(3fortran)', &
+'                              October 31, 202command_argument_count(3fortran)', &
 '']
 
 shortname="command_argument_count"
@@ -8108,7 +8122,7 @@ textblock=[character(len=256) :: &
 'SEE ALSO', &
 '  CONTINUATION(5),', &
 '', &
-'                               August 19, 2026              comment(5fortran)', &
+'                              October 31, 2026              comment(5fortran)', &
 '']
 
 shortname="comment"
@@ -8189,7 +8203,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026     compiler_options(3fortran)', &
+'                              October 31, 2026     compiler_options(3fortran)', &
 '']
 
 shortname="compiler_options"
@@ -8326,7 +8340,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026     compiler_version(3fortran)', &
+'                              October 31, 2026     compiler_version(3fortran)', &
 '']
 
 shortname="compiler_version"
@@ -8449,7 +8463,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                conjg(3fortran)', &
+'                              October 31, 2026                conjg(3fortran)', &
 '']
 
 shortname="conjg"
@@ -8830,7 +8844,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026         continuation(5fortran)', &
+'                              October 31, 2026         continuation(5fortran)', &
 '']
 
 shortname="continuation"
@@ -8907,7 +8921,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             continue(7fortran)', &
+'                              October 31, 2026             continue(7fortran)', &
 '']
 
 shortname="continue"
@@ -9006,7 +9020,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            co_reduce(3fortran)', &
+'                              October 31, 2026            co_reduce(3fortran)', &
 '']
 
 shortname="co_reduce"
@@ -9212,7 +9226,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                  cos(3fortran)', &
+'                              October 31, 2026                  cos(3fortran)', &
 '']
 
 shortname="cos"
@@ -9297,7 +9311,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 cosd(3fortran)', &
+'                              October 31, 2026                 cosd(3fortran)', &
 '']
 
 shortname="cosd"
@@ -9364,7 +9378,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 cosh(3fortran)', &
+'                              October 31, 2026                 cosh(3fortran)', &
 '']
 
 shortname="cosh"
@@ -9455,7 +9469,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                cospi(3fortran)', &
+'                              October 31, 2026                cospi(3fortran)', &
 '']
 
 shortname="cospi"
@@ -9526,7 +9540,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               co_sum(3fortran)', &
+'                              October 31, 2026               co_sum(3fortran)', &
 '']
 
 shortname="co_sum"
@@ -9810,7 +9824,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                count(3fortran)', &
+'                              October 31, 2026                count(3fortran)', &
 '']
 
 shortname="count"
@@ -9916,7 +9930,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             cpu_time(3fortran)', &
+'                              October 31, 2026             cpu_time(3fortran)', &
 '']
 
 shortname="cpu_time"
@@ -10047,7 +10061,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               cshift(3fortran)', &
+'                              October 31, 2026               cshift(3fortran)', &
 '']
 
 shortname="cshift"
@@ -10107,7 +10121,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             c_sizeof(3fortran)', &
+'                              October 31, 2026             c_sizeof(3fortran)', &
 '']
 
 shortname="c_sizeof"
@@ -10289,7 +10303,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026        date_and_time(3fortran)', &
+'                              October 31, 2026        date_and_time(3fortran)', &
 '']
 
 shortname="date_and_time"
@@ -10314,12 +10328,15 @@ textblock=[character(len=256) :: &
 '           TYPE(kind=KIND),intent(in) :: a', &
 '', &
 'CHARACTERISTICS', &
-'  o  A my be integer, real, complex, or a BOZ-literal-constant', &
+'  o  A may be integer, real, complex, or a BOZ-literal-constant', &
 '', &
 '  o  the result is a doubleprecision real.', &
 '', &
 'DESCRIPTION', &
-'  DBLE(3) Converts A to double precision real type.', &
+'  DBLE(3) Converts A to double precision real type. It is equivalent to', &
+'', &
+'      integer,parameter :: dp=kind(0.0d0)', &
+'      real(a,kind=dp)', &
 '', &
 'OPTIONS', &
 '  o  A : a value to convert to a doubleprecision real.', &
@@ -10361,7 +10378,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 dble(3fortran)', &
+'                              October 31, 2026                 dble(3fortran)', &
 '']
 
 shortname="dble"
@@ -10530,7 +10547,7 @@ textblock=[character(len=256) :: &
 '     shall retain its previous allocation status or pointer association', &
 '     status.', &
 '', &
-'                               August 19, 2026           deallocate(7fortran)', &
+'                              October 31, 2026           deallocate(7fortran)', &
 '']
 
 shortname="deallocate"
@@ -10599,7 +10616,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               digits(3fortran)', &
+'                              October 31, 2026               digits(3fortran)', &
 '']
 
 shortname="digits"
@@ -10702,7 +10719,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  dim(3fortran)', &
+'                              October 31, 2026                  dim(3fortran)', &
 '']
 
 shortname="dim"
@@ -10799,7 +10816,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          dot_product(3fortran)', &
+'                              October 31, 2026          dot_product(3fortran)', &
 '']
 
 shortname="dot_product"
@@ -10906,7 +10923,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                dprod(3fortran)', &
+'                              October 31, 2026                dprod(3fortran)', &
 '']
 
 shortname="dprod"
@@ -11049,7 +11066,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              dshiftl(3fortran)', &
+'                              October 31, 2026              dshiftl(3fortran)', &
 '']
 
 shortname="dshiftl"
@@ -11195,7 +11212,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              dshiftr(3fortran)', &
+'                              October 31, 2026              dshiftr(3fortran)', &
 '']
 
 shortname="dshiftr"
@@ -11287,7 +11304,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026              endfile(7fortran)', &
+'                              October 31, 2026              endfile(7fortran)', &
 '']
 
 shortname="endfile"
@@ -11424,7 +11441,7 @@ textblock=[character(len=256) :: &
 '        End Subroutine', &
 '      End Module', &
 '', &
-'                               August 19, 2026          enumeration(5fortran)', &
+'                              October 31, 2026          enumeration(5fortran)', &
 '']
 
 shortname="enumeration"
@@ -11602,7 +11619,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              eoshift(3fortran)', &
+'                              October 31, 2026              eoshift(3fortran)', &
 '']
 
 shortname="eoshift"
@@ -11727,7 +11744,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              epsilon(3fortran)', &
+'                              October 31, 2026              epsilon(3fortran)', &
 '']
 
 shortname="epsilon"
@@ -11792,7 +11809,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                  erf(3fortran)', &
+'                              October 31, 2026                  erf(3fortran)', &
 '']
 
 shortname="erf"
@@ -11872,7 +11889,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 erfc(3fortran)', &
+'                              October 31, 2026                 erfc(3fortran)', &
 '']
 
 shortname="erfc"
@@ -11947,7 +11964,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          erfc_scaled(3fortran)', &
+'                              October 31, 2026          erfc_scaled(3fortran)', &
 '']
 
 shortname="erfc_scaled"
@@ -12031,7 +12048,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          event_query(3fortran)', &
+'                              October 31, 2026          event_query(3fortran)', &
 '']
 
 shortname="event_query"
@@ -12212,7 +12229,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026 execute_command_line(3fortran)', &
+'                              October 31, 2026 execute_command_line(3fortran)', &
 '']
 
 shortname="execute_command_line"
@@ -12524,7 +12541,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 exit(7fortran)', &
+'                              October 31, 2026                 exit(7fortran)', &
 '']
 
 shortname="exit"
@@ -12568,6 +12585,36 @@ textblock=[character(len=256) :: &
 '', &
 '         exp((re,im)) = exp(re) * cmplx(cos(im),sin(im),kind=kind(cx))', &
 '', &
+'  When the real component is zero (0.0) this reduces to the returned value', &
+'  containing sine and the cosine of the imaginary component of the input.', &
+'  This is relevant as it is a common situation in conversion between Polar and', &
+'  Cartesian coordinates, signal processing, Fourier analysis, and the', &
+'  computation of Jacobi and Givens rotations in linear algebra to require both', &
+'  the sine and cosine of a value. It is so common that languages other than', &
+'  Fortran frequently supply a sincos() function that returns both values. The', &
+'  equivalent to a sincos() function in Fortran could thus be', &
+'', &
+'         complex :: cv', &
+'         cv=exp(cmplx(0.0,EXPRESSION))', &
+'         mycos=cv%re', &
+'         mysin=cv%im', &
+'         ! or equivalently', &
+'         mycos=real(cv,kind=kind(cv))', &
+'         mysin=imag(cv)', &
+'', &
+'  Like a "sincos()" function this computes both values with a single call.  As', &
+'  demonstrated, the complex value returned contains the cos() in the real part', &
+'  and the sin() in the imaginary part. But modern compilers typically optimize', &
+'  an adjacent sin() and cos() call with the same argument into a call to an', &
+'  equivalent of sincos() and exp() solves a lot more than just the special', &
+'  case of an angle of zero (0) so this is potentially slower than the explicit', &
+'  separate calls (ie. exp() will likely execute conditional code that will be', &
+'  evalulated because the angle can be non-zero). On the other hand the EXP()', &
+'  expression vectorized on at least one compiler and outperforms the seperate', &
+'  calls by a factor of ten in another case so if your program spends a', &
+'  significant amount of time calculating such values it is worthwhile testing', &
+'  this usage.', &
+'', &
 '  Since EXP(3) is the inverse function of LOG(3) the maximum valid magnitude', &
 '  of the real component of X is LOG(HUGE(X)).', &
 '', &
@@ -12577,7 +12624,7 @@ textblock=[character(len=256) :: &
 '      Numerical Considerations', &
 '', &
 '       For very large real X, the result may overflow to infinity in', &
-'       finite-precision arithmetic. For very small (negative) real X ,', &
+'       finite-precision arithmetic. For very small (negative) real X', &
 '       the result approaches zero. Complex inputs with large imaginary', &
 '       parts may produce results with significant numerical errors due', &
 '       to the trigonometric functions involved.', &
@@ -12671,7 +12718,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  exp(3fortran)', &
+'                              October 31, 2026                  exp(3fortran)', &
 '']
 
 shortname="exp"
@@ -12816,7 +12863,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             exponent(3fortran)', &
+'                              October 31, 2026             exponent(3fortran)', &
 '']
 
 shortname="exponent"
@@ -12990,7 +13037,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026      extends_type_of(3fortran)', &
+'                              October 31, 2026      extends_type_of(3fortran)', &
 '']
 
 shortname="extends_type_of"
@@ -13279,7 +13326,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              findloc(3fortran)', &
+'                              October 31, 2026              findloc(3fortran)', &
 '']
 
 shortname="findloc"
@@ -13386,7 +13433,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                floor(3fortran)', &
+'                              October 31, 2026                floor(3fortran)', &
 '']
 
 shortname="floor"
@@ -13478,7 +13525,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                flush(7fortran)', &
+'                              October 31, 2026                flush(7fortran)', &
 '']
 
 shortname="flush"
@@ -13552,7 +13599,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             fraction(3fortran)', &
+'                              October 31, 2026             fraction(3fortran)', &
 '']
 
 shortname="fraction"
@@ -13698,7 +13745,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                gamma(3fortran)', &
+'                              October 31, 2026                gamma(3fortran)', &
 '']
 
 shortname="gamma"
@@ -13800,7 +13847,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          get_command(3fortran)', &
+'                              October 31, 2026          get_command(3fortran)', &
 '']
 
 shortname="get_command"
@@ -13947,7 +13994,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026 get_command_argument(3fortran)', &
+'                              October 31, 2026 get_command_argument(3fortran)', &
 '']
 
 shortname="get_command_argument"
@@ -14101,7 +14148,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2get_environment_variable(3fortran)', &
+'                              October 31, 2get_environment_variable(3fortran)', &
 '']
 
 shortname="get_environment_variable"
@@ -14367,7 +14414,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 huge(3fortran)', &
+'                              October 31, 2026                 huge(3fortran)', &
 '']
 
 shortname="huge"
@@ -14507,7 +14554,7 @@ textblock=[character(len=256) :: &
 '                 ifirst = answer', &
 '                 answer = irest', &
 '              enddo', &
-'              answer= iabs(answer)', &
+'              answer= abs(answer)', &
 '           endif', &
 '        end function gcd', &
 '        integer function gcd_vector(m)', &
@@ -14518,7 +14565,7 @@ textblock=[character(len=256) :: &
 '           if(vsize.gt.0)then', &
 '              gcd_vector = m(1)', &
 '              TILLONE: do i=1,vsize', &
-'                 gcd_vector = gcd(gcd_vector,iabs(m(i)))', &
+'                 gcd_vector = gcd(gcd_vector,abs(m(i)))', &
 '                 if (gcd_vector.eq.1) exit TILLONE', &
 '              enddo TILLONE', &
 '           else', &
@@ -14586,7 +14633,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                hypot(3fortran)', &
+'                              October 31, 2026                hypot(3fortran)', &
 '']
 
 shortname="hypot"
@@ -14701,7 +14748,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               iachar(3fortran)', &
+'                              October 31, 2026               iachar(3fortran)', &
 '']
 
 shortname="iachar"
@@ -14785,7 +14832,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 iall(3fortran)', &
+'                              October 31, 2026                 iall(3fortran)', &
 '']
 
 shortname="iall"
@@ -14871,7 +14918,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 iand(3fortran)', &
+'                              October 31, 2026                 iand(3fortran)', &
 '']
 
 shortname="iand"
@@ -14999,7 +15046,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 iany(3fortran)', &
+'                              October 31, 2026                 iany(3fortran)', &
 '']
 
 shortname="iany"
@@ -15098,7 +15145,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ibclr(3fortran)', &
+'                              October 31, 2026                ibclr(3fortran)', &
 '']
 
 shortname="ibclr"
@@ -15200,7 +15247,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ibits(3fortran)', &
+'                              October 31, 2026                ibits(3fortran)', &
 '']
 
 shortname="ibits"
@@ -15298,7 +15345,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ibset(3fortran)', &
+'                              October 31, 2026                ibset(3fortran)', &
 '']
 
 shortname="ibset"
@@ -15409,7 +15456,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ichar(3fortran)', &
+'                              October 31, 2026                ichar(3fortran)', &
 '']
 
 shortname="ichar"
@@ -15515,7 +15562,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 ieor(3fortran)', &
+'                              October 31, 2026                 ieor(3fortran)', &
 '']
 
 shortname="ieor"
@@ -15700,7 +15747,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                   if(7fortran)', &
+'                              October 31, 2026                   if(7fortran)', &
 '']
 
 shortname="if"
@@ -15751,7 +15798,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          image_index(3fortran)', &
+'                              October 31, 2026          image_index(3fortran)', &
 '']
 
 shortname="image_index"
@@ -16026,7 +16073,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             implicit(7fortran)', &
+'                              October 31, 2026             implicit(7fortran)', &
 '']
 
 shortname="implicit"
@@ -16210,7 +16257,7 @@ textblock=[character(len=256) :: &
 '      include "somemorecode.inc"', &
 '      end program show_include', &
 '', &
-'                               August 19, 2026              include(7fortran)', &
+'                              October 31, 2026              include(7fortran)', &
 '']
 
 shortname="include"
@@ -16312,7 +16359,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                index(3fortran)', &
+'                              October 31, 2026                index(3fortran)', &
 '']
 
 shortname="index"
@@ -16886,7 +16933,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026              inquire(7fortran)', &
+'                              October 31, 2026              inquire(7fortran)', &
 '']
 
 shortname="inquire"
@@ -17015,7 +17062,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  int(3fortran)', &
+'                              October 31, 2026                  int(3fortran)', &
 '']
 
 shortname="int"
@@ -17097,7 +17144,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  ior(3fortran)', &
+'                              October 31, 2026                  ior(3fortran)', &
 '']
 
 shortname="ior"
@@ -17185,7 +17232,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026              iparity(3fortran)', &
+'                              October 31, 2026              iparity(3fortran)', &
 '']
 
 shortname="iparity"
@@ -17315,7 +17362,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        is_contiguous(3fortran)', &
+'                              October 31, 2026        is_contiguous(3fortran)', &
 '']
 
 shortname="is_contiguous"
@@ -17411,7 +17458,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ishft(3fortran)', &
+'                              October 31, 2026                ishft(3fortran)', &
 '']
 
 shortname="ishft"
@@ -17553,7 +17600,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               ishftc(3fortran)', &
+'                              October 31, 2026               ishftc(3fortran)', &
 '']
 
 shortname="ishftc"
@@ -17680,7 +17727,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026        is_iostat_end(3fortran)', &
+'                              October 31, 2026        is_iostat_end(3fortran)', &
 '']
 
 shortname="is_iostat_end"
@@ -17797,7 +17844,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        is_iostat_eor(3fortran)', &
+'                              October 31, 2026        is_iostat_eor(3fortran)', &
 '']
 
 shortname="is_iostat_eor"
@@ -17878,7 +17925,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 kind(3fortran)', &
+'                              October 31, 2026                 kind(3fortran)', &
 '']
 
 shortname="kind"
@@ -18047,7 +18094,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               lbound(3fortran)', &
+'                              October 31, 2026               lbound(3fortran)', &
 '']
 
 shortname="lbound"
@@ -18094,7 +18141,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             lcobound(3fortran)', &
+'                              October 31, 2026             lcobound(3fortran)', &
 '']
 
 shortname="lcobound"
@@ -18180,7 +18227,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                leadz(3fortran)', &
+'                              October 31, 2026                leadz(3fortran)', &
 '']
 
 shortname="leadz"
@@ -18322,7 +18369,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  len(3fortran)', &
+'                              October 31, 2026                  len(3fortran)', &
 '']
 
 shortname="len"
@@ -18428,7 +18475,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             len_trim(3fortran)', &
+'                              October 31, 2026             len_trim(3fortran)', &
 '']
 
 shortname="len_trim"
@@ -18539,7 +18586,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  lge(3fortran)', &
+'                              October 31, 2026                  lge(3fortran)', &
 '']
 
 shortname="lge"
@@ -18651,7 +18698,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  lgt(3fortran)', &
+'                              October 31, 2026                  lgt(3fortran)', &
 '']
 
 shortname="lgt"
@@ -18787,7 +18834,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  lle(3fortran)', &
+'                              October 31, 2026                  lle(3fortran)', &
 '']
 
 shortname="lle"
@@ -18902,7 +18949,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  llt(3fortran)', &
+'                              October 31, 2026                  llt(3fortran)', &
 '']
 
 shortname="llt"
@@ -18981,7 +19028,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                log10(3fortran)', &
+'                              October 31, 2026                log10(3fortran)', &
 '']
 
 shortname="log10"
@@ -19063,7 +19110,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  log(3fortran)', &
+'                              October 31, 2026                  log(3fortran)', &
 '']
 
 shortname="log"
@@ -19126,7 +19173,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            log_gamma(3fortran)', &
+'                              October 31, 2026            log_gamma(3fortran)', &
 '']
 
 shortname="log_gamma"
@@ -19349,7 +19396,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              logical(3fortran)', &
+'                              October 31, 2026              logical(3fortran)', &
 '']
 
 shortname="logical"
@@ -19917,7 +19964,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran Tutorials(license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             logicals(5fortran)', &
+'                              October 31, 2026             logicals(5fortran)', &
 '']
 
 shortname="logicals"
@@ -20007,7 +20054,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                maskl(3fortran)', &
+'                              October 31, 2026                maskl(3fortran)', &
 '']
 
 shortname="maskl"
@@ -20140,7 +20187,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                maskr(3fortran)', &
+'                              October 31, 2026                maskr(3fortran)', &
 '']
 
 shortname="maskr"
@@ -20376,7 +20423,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               matmul(3fortran)', &
+'                              October 31, 2026               matmul(3fortran)', &
 '']
 
 shortname="matmul"
@@ -20543,7 +20590,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  max(3fortran)', &
+'                              October 31, 2026                  max(3fortran)', &
 '']
 
 shortname="max"
@@ -20608,7 +20655,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          maxexponent(3fortran)', &
+'                              October 31, 2026          maxexponent(3fortran)', &
 '']
 
 shortname="maxexponent"
@@ -20731,7 +20778,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               maxloc(3fortran)', &
+'                              October 31, 2026               maxloc(3fortran)', &
 '']
 
 shortname="maxloc"
@@ -20911,7 +20958,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               maxval(3fortran)', &
+'                              October 31, 2026               maxval(3fortran)', &
 '']
 
 shortname="maxval"
@@ -21103,7 +21150,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                merge(3fortran)', &
+'                              October 31, 2026                merge(3fortran)', &
 '']
 
 shortname="merge"
@@ -21234,7 +21281,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026           merge_bits(3fortran)', &
+'                              October 31, 2026           merge_bits(3fortran)', &
 '']
 
 shortname="merge_bits"
@@ -21318,7 +21365,6 @@ textblock=[character(len=256) :: &
 '      implicit none', &
 '      integer :: i', &
 '      integer :: rectangle(3,4)=reshape([(-6+i,i=0,11)],[3,4])', &
-'      character(len=:),allocatable :: answer', &
 '      character(len=:),allocatable :: aanswer(:)', &
 '         print *, ''basics''', &
 '         print *, min(10.0,11.0,30.0,-100.0)', &
@@ -21387,7 +21433,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  min(3fortran)', &
+'                              October 31, 2026                  min(3fortran)', &
 '']
 
 shortname="min"
@@ -21451,7 +21497,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          minexponent(3fortran)', &
+'                              October 31, 2026          minexponent(3fortran)', &
 '']
 
 shortname="minexponent"
@@ -21562,7 +21608,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               minloc(3fortran)', &
+'                              October 31, 2026               minloc(3fortran)', &
 '']
 
 shortname="minloc"
@@ -21778,7 +21824,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               minval(3fortran)', &
+'                              October 31, 2026               minval(3fortran)', &
 '']
 
 shortname="minval"
@@ -21891,7 +21937,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  mod(3fortran)', &
+'                              October 31, 2026                  mod(3fortran)', &
 '']
 
 shortname="mod"
@@ -21975,7 +22021,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               modulo(3fortran)', &
+'                              October 31, 2026               modulo(3fortran)', &
 '']
 
 shortname="modulo"
@@ -22083,7 +22129,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           move_alloc(3fortran)', &
+'                              October 31, 2026           move_alloc(3fortran)', &
 '']
 
 shortname="move_alloc"
@@ -22237,7 +22283,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               mvbits(3fortran)', &
+'                              October 31, 2026               mvbits(3fortran)', &
 '']
 
 shortname="mvbits"
@@ -22850,7 +22896,7 @@ textblock=[character(len=256) :: &
 '      output procedure or by continuation of delimited character sequences,', &
 '      each output record begins with a blank character.', &
 '', &
-'                               August 19, 2026             namelist(7fortran)', &
+'                              October 31, 2026             namelist(7fortran)', &
 '']
 
 shortname="namelist"
@@ -22967,7 +23013,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026              nearest(3fortran)', &
+'                              October 31, 2026              nearest(3fortran)', &
 '']
 
 shortname="nearest"
@@ -23166,7 +23212,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             new_line(3fortran)', &
+'                              October 31, 2026             new_line(3fortran)', &
 '']
 
 shortname="new_line"
@@ -23316,7 +23362,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 next(3fortran)', &
+'                              October 31, 2026                 next(3fortran)', &
 '']
 
 shortname="next"
@@ -23468,7 +23514,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 nint(3fortran)', &
+'                              October 31, 2026                 nint(3fortran)', &
 '']
 
 shortname="nint"
@@ -23587,7 +23633,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                norm2(3fortran)', &
+'                              October 31, 2026                norm2(3fortran)', &
 '']
 
 shortname="norm2"
@@ -23622,6 +23668,12 @@ textblock=[character(len=256) :: &
 '  If an input bit is a one, that position is a zero on output. Conversely any', &
 '  input bit that is zero is a one on output.', &
 '', &
+'  This is called a bitwise Boolean inversion of integers. That is, NOT(3f)', &
+'  flips all the bits of its integer argument (changing 0s to 1s and 1s to 0s).', &
+'', &
+'  NOT(3) alongside other bitwise functions like IAND(3), IOR(3), or ISHFT(3)', &
+'  allows for complex bit manipulation.', &
+'', &
 'OPTIONS', &
 '  o  I : The value to flip the bits of.', &
 '', &
@@ -23654,6 +23706,31 @@ textblock=[character(len=256) :: &
 '        print *, 1234, not(1234)+1', &
 '        print *, -1234, not(-1234)+1', &
 '        print *, " of course ''x=-x'' works just fine and more generally."', &
+'        !', &
+'        call bitmask_example()', &
+'      contains', &
+'', &
+'      subroutine bitmask_example() ! Creating a Bitmask with NOT() and IAND()', &
+'', &
+'      ! A real-world use case for NOT() is combining it  with IAND() (bitwise', &
+'      ! AND) to clear specific bits in a bitmask. In modern Fortran there', &
+'      ! procedures like IBCLR(3f) to do such operations.', &
+'', &
+'      integer :: flags, mask, cleared_flags', &
+'', &
+'        ! Binary: 00001111 (in decimal: 15)', &
+'        flags = 15', &
+'', &
+'        ! We want to clear the 3rd bit (binary: 00000100, decimal: 4)', &
+'        mask = 4', &
+'', &
+'        ! NOT(mask) turns 00000100 into 11111011', &
+'        ! IAND then preserves everything EXCEPT the 3rd bit', &
+'        cleared_flags = IAND(flags, NOT(mask))', &
+'', &
+'        print *, "Resulting value: ", cleared_flags ! Outputs: 11 (binary: 00001011)', &
+'      end subroutine bitmask_example', &
+'', &
 '      end program demo_not', &
 '', &
 '  Results:', &
@@ -23667,6 +23744,7 @@ textblock=[character(len=256) :: &
 '       >        1234       -1234', &
 '       >       -1234        1234', &
 '       >  of course ''x=-x'' works just fine and more generally.', &
+'       >  Resulting value: 11', &
 '', &
 'STANDARD', &
 '  Fortran 95', &
@@ -23678,7 +23756,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  not(3fortran)', &
+'                              October 31, 2026                  not(3fortran)', &
 '']
 
 shortname="not"
@@ -23806,7 +23884,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 null(3fortran)', &
+'                              October 31, 2026                 null(3fortran)', &
 '']
 
 shortname="null"
@@ -23892,7 +23970,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026           num_images(3fortran)', &
+'                              October 31, 2026           num_images(3fortran)', &
 '']
 
 shortname="num_images"
@@ -24216,7 +24294,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                 open(7fortran)', &
+'                              October 31, 2026                 open(7fortran)', &
 '']
 
 shortname="open"
@@ -24370,7 +24448,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026         out_of_range(3fortran)', &
+'                              October 31, 2026         out_of_range(3fortran)', &
 '']
 
 shortname="out_of_range"
@@ -24501,7 +24579,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 pack(3fortran)', &
+'                              October 31, 2026                 pack(3fortran)', &
 '']
 
 shortname="pack"
@@ -24610,7 +24688,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               parity(3fortran)', &
+'                              October 31, 2026               parity(3fortran)', &
 '']
 
 shortname="parity"
@@ -24696,7 +24774,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               popcnt(3fortran)', &
+'                              October 31, 2026               popcnt(3fortran)', &
 '']
 
 shortname="popcnt"
@@ -24788,7 +24866,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               poppar(3fortran)', &
+'                              October 31, 2026               poppar(3fortran)', &
 '']
 
 shortname="poppar"
@@ -24856,7 +24934,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            precision(3fortran)', &
+'                              October 31, 2026            precision(3fortran)', &
 '']
 
 shortname="precision"
@@ -24981,7 +25059,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              present(3fortran)', &
+'                              October 31, 2026              present(3fortran)', &
 '']
 
 shortname="present"
@@ -25080,7 +25158,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             previous(3fortran)', &
+'                              October 31, 2026             previous(3fortran)', &
 '']
 
 shortname="previous"
@@ -25178,7 +25256,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                print(7fortran)', &
+'                              October 31, 2026                print(7fortran)', &
 '']
 
 shortname="print"
@@ -25414,7 +25492,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              product(3fortran)', &
+'                              October 31, 2026              product(3fortran)', &
 '']
 
 shortname="product"
@@ -25505,7 +25583,7 @@ textblock=[character(len=256) :: &
 '  A main program, external subprogram, module, submodule, or block data', &
 '  program unit.', &
 '', &
-'                               August 19, 2026              program(7fortran)', &
+'                              October 31, 2026              program(7fortran)', &
 '']
 
 shortname="program"
@@ -25577,7 +25655,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                radix(3fortran)', &
+'                              October 31, 2026                radix(3fortran)', &
 '']
 
 shortname="radix"
@@ -25657,7 +25735,7 @@ textblock=[character(len=256) :: &
 '', &
 '  _Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          random_init(3fortran)', &
+'                              October 31, 2026          random_init(3fortran)', &
 '']
 
 shortname="random_init"
@@ -25756,7 +25834,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        random_number(3fortran)', &
+'                              October 31, 2026        random_number(3fortran)', &
 '']
 
 shortname="random_number"
@@ -25814,7 +25892,7 @@ textblock=[character(len=256) :: &
 '      program demo_random_seed', &
 '        implicit none', &
 '        integer, allocatable :: seed(:),initial_seed(:)', &
-'        integer :: i,j,n', &
+'        integer :: i,n', &
 '        real :: x(3)', &
 '        call random_seed() ! set random seed if f2023', &
 '', &
@@ -25888,7 +25966,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          random_seed(3fortran)', &
+'                              October 31, 2026          random_seed(3fortran)', &
 '']
 
 shortname="random_seed"
@@ -25968,7 +26046,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                range(3fortran)', &
+'                              October 31, 2026                range(3fortran)', &
 '']
 
 shortname="range"
@@ -26138,7 +26216,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 rank(3fortran)', &
+'                              October 31, 2026                 rank(3fortran)', &
 '']
 
 shortname="rank"
@@ -26202,7 +26280,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                 read(7fortran)', &
+'                              October 31, 2026                 read(7fortran)', &
 '']
 
 shortname="read"
@@ -26311,7 +26389,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 real(3fortran)', &
+'                              October 31, 2026                 real(3fortran)', &
 '']
 
 shortname="real"
@@ -26517,7 +26595,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               reduce(3fortran)', &
+'                              October 31, 2026               reduce(3fortran)', &
 '']
 
 shortname="reduce"
@@ -26593,7 +26671,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               repeat(3fortran)', &
+'                              October 31, 2026               repeat(3fortran)', &
 '']
 
 shortname="repeat"
@@ -26807,7 +26885,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              reshape(3fortran)', &
+'                              October 31, 2026              reshape(3fortran)', &
 '']
 
 shortname="reshape"
@@ -26932,7 +27010,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               return(7fortran)', &
+'                              October 31, 2026               return(7fortran)', &
 '']
 
 shortname="return"
@@ -27029,7 +27107,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               rewind(7fortran)', &
+'                              October 31, 2026               rewind(7fortran)', &
 '']
 
 shortname="rewind"
@@ -27067,7 +27145,7 @@ textblock=[character(len=256) :: &
 '', &
 'RESULT', &
 '  The return value is of the same type and kind as X. The value returned is', &
-'  equal to ABS(FRACTION(X)) * FLOAT(RADIX(X))**DIGITS(X).', &
+'  equal to ABS(FRACTION(X)) * REAL(RADIX(X))**DIGITS(X).', &
 '', &
 'EXAMPLES', &
 '  Sample program:', &
@@ -27080,24 +27158,24 @@ textblock=[character(len=256) :: &
 '      real(kind=sgl) :: x', &
 '        x=-3.0_sgl', &
 '        print gen, &', &
-'        ''rrspacing('',x,''_sgl)='', rrspacing(x),                   nl, &', &
-'        ''rrspacing(x)=abs(fraction(x))*float(radix(x))**digits(x)'',  nl, &', &
-'        ''so this should be the same as rrspacing():'',                      nl, &', &
-'        abs( fraction(x) ) * float( radix(x) )**digits(x),           nl, &', &
-'        ''RRSPACING (-3.0) has the value 0.75x2**24 for reals'',       nl, &', &
-'        ''on current typical platforms. For reference:'',            nl, &', &
-'        ''   0.75*2**24='', 0.75*2**24,                                      nl, &', &
-'        ''sign should not matter, so'',rrspacing(x)==rrspacing(-x),    nl, &', &
-'        ''note the kind of the value is significant'',               nl, &', &
-'        rrspacing(-3.0_dbl),                                         nl, &', &
-'        ''for common platforms rrspacing(487923.3d0)=>'',            nl, &', &
-'        ''   8.382458680573952E+015'',                               nl, &', &
-'        rrspacing(487923.3d0),                                       nl, &', &
+'        ''rrspacing('',x,''_sgl)='', rrspacing(x),                  nl, &', &
+'        ''rrspacing(x)=abs(fraction(x))*real(radix(x))**digits(x)'',  nl, &', &
+'        ''so this should be the same as rrspacing():'',                     nl, &', &
+'        abs( fraction(x) ) * real( radix(x) )**digits(x),           nl, &', &
+'        ''RRSPACING (-3.0) has the value 0.75x2**24 for reals'',      nl, &', &
+'        ''on current typical platforms. For reference:'',           nl, &', &
+'        ''   0.75*2**24='', 0.75*2**24,                                     nl, &', &
+'        ''sign should not matter, so'',rrspacing(x)==rrspacing(-x),   nl, &', &
+'        ''note the kind of the value is significant'',              nl, &', &
+'        rrspacing(-3.0_dbl),                                        nl, &', &
+'        ''for common platforms rrspacing(487923.3d0)=>'',           nl, &', &
+'        ''   8.382458680573952E+015'',                              nl, &', &
+'        rrspacing(487923.3d0),                                      nl, &', &
 '        '' ''', &
 '      end program demo_rrspacing', &
 '', &
 '       > rrspacing(-3.00000000_sgl)=12582912.0', &
-'       > rrspacing(x)=abs(fraction(x))*float(radix(x))**digits(x)', &
+'       > rrspacing(x)=abs(fraction(x))*real(radix(x))**digits(x)', &
 '       > so this should be the same as rrspacing():', &
 '       > 12582912.0', &
 '       > RRSPACING (-3.0) has the value 0.75x2**24 for reals', &
@@ -27119,7 +27197,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            rrspacing(3fortran)', &
+'                              October 31, 2026            rrspacing(3fortran)', &
 '']
 
 shortname="rrspacing"
@@ -27254,7 +27332,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         same_type_as(3fortran)', &
+'                              October 31, 2026         same_type_as(3fortran)', &
 '']
 
 shortname="same_type_as"
@@ -27356,7 +27434,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                scale(3fortran)', &
+'                              October 31, 2026                scale(3fortran)', &
 '']
 
 shortname="scale"
@@ -27455,7 +27533,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 scan(3fortran)', &
+'                              October 31, 2026                 scan(3fortran)', &
 '']
 
 shortname="scan"
@@ -27488,7 +27566,7 @@ textblock=[character(len=256) :: &
 '  For further details see the specific documentation in the topics', &
 '  SELECT_CASE, SELECT_RANK, and SELECT_TYPE.', &
 '', &
-'                               August 19, 2026               select(7fortran)', &
+'                              October 31, 2026               select(7fortran)', &
 '']
 
 shortname="select"
@@ -27657,7 +27735,7 @@ textblock=[character(len=256) :: &
 '        end select', &
 '        end program demo_select_case', &
 '', &
-'                               August 19, 2026          select_case(7fortran)', &
+'                              October 31, 2026          select_case(7fortran)', &
 '']
 
 shortname="select_case"
@@ -27820,7 +27898,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026   selected_char_kind(3fortran)', &
+'                              October 31, 2026   selected_char_kind(3fortran)', &
 '']
 
 shortname="selected_char_kind"
@@ -27938,7 +28016,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026    selected_int_kind(3fortran)', &
+'                              October 31, 2026    selected_int_kind(3fortran)', &
 '']
 
 shortname="selected_int_kind"
@@ -28066,7 +28144,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026   selected_real_kind(3fortran)', &
+'                              October 31, 2026   selected_real_kind(3fortran)', &
 '']
 
 shortname="selected_real_kind"
@@ -28143,7 +28221,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         set_exponent(3fortran)', &
+'                              October 31, 2026         set_exponent(3fortran)', &
 '']
 
 shortname="set_exponent"
@@ -28254,7 +28332,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                shape(3fortran)', &
+'                              October 31, 2026                shape(3fortran)', &
 '']
 
 shortname="shape"
@@ -28387,7 +28465,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               shifta(3fortran)', &
+'                              October 31, 2026               shifta(3fortran)', &
 '']
 
 shortname="shifta"
@@ -28523,7 +28601,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               shiftl(3fortran)', &
+'                              October 31, 2026               shiftl(3fortran)', &
 '']
 
 shortname="shiftl"
@@ -28660,7 +28738,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               shiftr(3fortran)', &
+'                              October 31, 2026               shiftr(3fortran)', &
 '']
 
 shortname="shiftr"
@@ -28756,7 +28834,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sign(3fortran)', &
+'                              October 31, 2026                 sign(3fortran)', &
 '']
 
 shortname="sign"
@@ -28904,7 +28982,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  sin(3fortran)', &
+'                              October 31, 2026                  sin(3fortran)', &
 '']
 
 shortname="sin"
@@ -29036,7 +29114,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sind(3fortran)', &
+'                              October 31, 2026                 sind(3fortran)', &
 '']
 
 shortname="sind"
@@ -29134,7 +29212,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sinh(3fortran)', &
+'                              October 31, 2026                 sinh(3fortran)', &
 '']
 
 shortname="sinh"
@@ -29243,7 +29321,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                sinpi(3fortran)', &
+'                              October 31, 2026                sinpi(3fortran)', &
 '']
 
 shortname="sinpi"
@@ -29412,7 +29490,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 size(3fortran)', &
+'                              October 31, 2026                 size(3fortran)', &
 '']
 
 shortname="size"
@@ -29492,7 +29570,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              spacing(3fortran)', &
+'                              October 31, 2026              spacing(3fortran)', &
 '']
 
 shortname="spacing"
@@ -29629,7 +29707,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                split(3fortran)', &
+'                              October 31, 2026                split(3fortran)', &
 '']
 
 shortname="split"
@@ -29811,7 +29889,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               spread(3fortran)', &
+'                              October 31, 2026               spread(3fortran)', &
 '']
 
 shortname="spread"
@@ -29916,7 +29994,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sqrt(3fortran)', &
+'                              October 31, 2026                 sqrt(3fortran)', &
 '']
 
 shortname="sqrt"
@@ -29983,59 +30061,119 @@ textblock=[character(len=256) :: &
 'EXAMPLES', &
 '  Sample:', &
 '', &
-'        program demo_stop', &
-'        ! select which STOP call to make from command line', &
-'        use, intrinsic :: iso_fortran_env, only : stderr=>ERROR_UNIT', &
-'        implicit none', &
-'        integer :: istat, argument_length, stopcode', &
-'        character(len=:),allocatable :: which, message', &
-'           ! allocate string array big enough to hold command line', &
-'           call get_command_argument(number=1,length=argument_length)', &
-'           ! argument strings and related information', &
-'           if(allocated(which))deallocate(which)', &
-'           allocate(character(len=argument_length) :: which)', &
-'           call get_command_argument(1, which,status=istat)', &
-'           if(istat.ne.0)which=''''', &
-'           select case(which)', &
+'      program demo_stop', &
+'      ! select which STOP call to make from command line', &
+'      use, intrinsic :: iso_fortran_env, only : stderr=>ERROR_UNIT', &
+'      implicit none', &
+'      integer                     :: stopcode, i', &
+'      character(len=:),allocatable :: which, message', &
+'      character(len=*),parameter   :: types(*)=[character(len=20) :: &', &
+'        ''basic'',  &', &
+'        ''text'', &', &
+'        ''zero'', &', &
+'        ''nonzero'', &', &
+'        ''variable'', &', &
+'        ''expression'', &', &
+'        ''error'', &', &
+'        ''errornum'', &', &
+'        ''errorstring'']', &
+'', &
+'        which=get_arg(1)', &
+'        !if(which=='''')which=''all''', &
+'', &
+'        select case(which)', &
 '           ! normal terminations:', &
 '           ! A STOP with no non-zero numeric parameter is a normal', &
 '           ! termination and generally returns a zero status value if the', &
 '           ! system supports return statuses', &
-'           case(''basic''); stop    ! usually displays nothing', &
-'           case(''zero'');  stop 0  ! sometimes displays "STOP 0" or "0"', &
-'           case(''text'');  stop ''That is all, folks!''', &
+'         case(''basic''); stop  ! usually displays nothing', &
+'         case(''zero'');  stop 0  ! sometimes displays "STOP 0" or "0"', &
+'         case(''text'');  stop ''That is all, folks!''', &
 '           !', &
 '           ! All other stops are generally used to indicate an error or', &
 '           ! special exit type', &
-'           case(''nonzero'');               stop 10', &
-'           case(''variable''); stopcode=11;   stop stopcode', &
-'           case(''expression''); stopcode=11; stop 110/stopcode', &
-'           case(''string''); message=''oops'';  stop ''ERROR:[''//message//'']''', &
+'         case(''nonzero'');             stop 10', &
+'         case(''variable''); stopcode=11;   stop stopcode', &
+'         case(''expression''); stopcode=11; stop 110/stopcode', &
+'         case(''string''); message=''oops'';  stop ''ERROR:[''//message//'']''', &
 '           ! Error terminations:', &
 '           ! ERROR STOP is always an error stop, even without a stop-code', &
 '           ! ERROR STOP often displays a traceback but that is not required', &
-'           case(''error'')', &
-'              error stop', &
-'           case(''errornum'')', &
-'              stopcode=10', &
-'              error stop stopcode+3', &
-'           case(''errorstring'')', &
-'              message=''That is all, folks!''', &
-'              error stop ''ERROR:''//message', &
-'           case default', &
-'              write(*,''(a)'')''enter a stop type:'', &', &
-'                   & ''{basic, text, zero, nonzero, variable, expression}'', &', &
-'                   & ''{error, errornum, errorstring}''', &
-'              write(*,*)''try again ...''', &
-'           end select', &
-'        end program demo_stop', &
+'         case(''error'')', &
+'           error stop', &
+'         case(''errornum'')', &
+'           stopcode=10', &
+'           error stop stopcode+3', &
+'         case(''errorstring'')', &
+'           message=''That is all, folks!''', &
+'           error stop ''ERROR:''//message', &
+'         case(''all'')', &
+'           which=get_arg(0)', &
+'           do i=1,size(types)', &
+'              write(*,*)which//'' ''//types(i)', &
+'              call cmd(which//'' ''//types(i))', &
+'           enddo', &
+'         case default', &
+'           if(which.eq.'''')then', &
+'              write(*,''(a)'')''enter a stop type on command line.''', &
+'           else', &
+'              write(*,''(a)'')''unknown selection ''//which', &
+'           endif', &
+'           write(*,''(*(a,1x))'')&', &
+'           &''types are'',(trim(types(i)),i=1,size(types)),''or "all"''', &
+'        end select', &
+'      contains', &
+'', &
+'        elemental impure subroutine cmd(command)', &
+'           ! a functional interface for calling system commands', &
+'           use, intrinsic :: iso_fortran_env, only : &', &
+'           & stderr=>ERROR_UNIT, stdout=>OUTPUT_UNIT', &
+'           character(len=*),intent(in) :: command', &
+'           logical                    :: wait', &
+'           integer                    :: exitstat', &
+'           integer                    :: cmdstat', &
+'           character(len=256)         :: cmdmsg', &
+'           wait=.false.', &
+'           exitstat=0', &
+'           cmdstat=0', &
+'           call execute_command_line(command=command,wait=wait, &', &
+'           & exitstat=exitstat,cmdstat=cmdstat,cmdmsg=cmdmsg)', &
+'           if(cmdstat.ne.0)then', &
+'              flush(stdout)', &
+'              write(stderr,''(a)'')trim(cmdmsg)', &
+'              flush(stderr)', &
+'           endif', &
+'           if(exitstat.ne.0)then', &
+'              flush(stdout)', &
+'              write(stderr,''(*(g0))'')''exitstat='',exitstat,'':'',trim(command)', &
+'              flush(stderr)', &
+'           endif', &
+'           !cmd=merge(.true.,.false.,exitstat==0)', &
+'        end subroutine cmd', &
+'', &
+'        function get_arg(n,status) result(arg)', &
+'           integer,intent(in)          :: n', &
+'           integer,intent(out),optional :: status', &
+'           integer                     :: argument_length, istat', &
+'           character(len=:),allocatable :: arg', &
+'           !', &
+'           ! allocate string big enough to hold command line argument', &
+'           !', &
+'           call get_command_argument( number=n, length=argument_length )', &
+'           if(allocated(arg))deallocate( arg )', &
+'           allocate(character(len=argument_length) :: arg )', &
+'           call get_command_argument(n, arg, status=istat )', &
+'           if(present(status)) status=istat', &
+'        end function get_arg', &
+'', &
+'      end program demo_stop', &
 '', &
 'STANDARD', &
 '  FORTRAN 77, ERROR STOP introduced in Fortran f2018', &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 stop(7fortran)', &
+'                              October 31, 2026                 stop(7fortran)', &
 '']
 
 shortname="stop"
@@ -30144,7 +30282,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         storage_size(3fortran)', &
+'                              October 31, 2026         storage_size(3fortran)', &
 '']
 
 shortname="storage_size"
@@ -30368,7 +30506,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  sum(3fortran)', &
+'                              October 31, 2026                  sum(3fortran)', &
 '']
 
 shortname="sum"
@@ -30525,7 +30663,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         system_clock(3fortran)', &
+'                              October 31, 2026         system_clock(3fortran)', &
 '']
 
 shortname="system_clock"
@@ -30586,7 +30724,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  tan(3fortran)', &
+'                              October 31, 2026                  tan(3fortran)', &
 '']
 
 shortname="tan"
@@ -30648,7 +30786,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 tand(3fortran)', &
+'                              October 31, 2026                 tand(3fortran)', &
 '']
 
 shortname="tand"
@@ -30718,7 +30856,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 tanh(3fortran)', &
+'                              October 31, 2026                 tanh(3fortran)', &
 '']
 
 shortname="tanh"
@@ -30796,7 +30934,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                tanpi(3fortran)', &
+'                              October 31, 2026                tanpi(3fortran)', &
 '']
 
 shortname="tanpi"
@@ -30881,7 +31019,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           this_image(3fortran)', &
+'                              October 31, 2026           this_image(3fortran)', &
 '']
 
 shortname="this_image"
@@ -30948,7 +31086,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 tiny(3fortran)', &
+'                              October 31, 2026                 tiny(3fortran)', &
 '']
 
 shortname="tiny"
@@ -31141,7 +31279,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             tokenize(3fortran)', &
+'                              October 31, 2026             tokenize(3fortran)', &
 '']
 
 shortname="tokenize"
@@ -31242,7 +31380,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               trailz(3fortran)', &
+'                              October 31, 2026               trailz(3fortran)', &
 '']
 
 shortname="trailz"
@@ -31368,7 +31506,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             transfer(3fortran)', &
+'                              October 31, 2026             transfer(3fortran)', &
 '']
 
 shortname="transfer"
@@ -31487,7 +31625,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            transpose(3fortran)', &
+'                              October 31, 2026            transpose(3fortran)', &
 '']
 
 shortname="transpose"
@@ -31588,7 +31726,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 trim(3fortran)', &
+'                              October 31, 2026                 trim(3fortran)', &
 '']
 
 shortname="trim"
@@ -31765,7 +31903,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               ubound(3fortran)', &
+'                              October 31, 2026               ubound(3fortran)', &
 '']
 
 shortname="ubound"
@@ -31810,7 +31948,7 @@ textblock=[character(len=256) :: &
 'SEE ALSO', &
 '  LCOBOUND(3), LBOUND(3), UBOUND(3)', &
 '', &
-'                               August 19, 2026             ucobound(3fortran)', &
+'                              October 31, 2026             ucobound(3fortran)', &
 '']
 
 shortname="ucobound"
@@ -31986,7 +32124,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               unpack(3fortran)', &
+'                              October 31, 2026               unpack(3fortran)', &
 '']
 
 shortname="unpack"
@@ -32252,7 +32390,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  use(7fortran)', &
+'                              October 31, 2026                  use(7fortran)', &
 '']
 
 shortname="use"
@@ -32633,7 +32771,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               verify(3fortran)', &
+'                              October 31, 2026               verify(3fortran)', &
 '']
 
 shortname="verify"
@@ -32710,7 +32848,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                 wait(7fortran)', &
+'                              October 31, 2026                 wait(7fortran)', &
 '']
 
 shortname="wait"
@@ -32923,7 +33061,7 @@ textblock=[character(len=256) :: &
 '       > iflag=', &
 '       >       0      0      0     0      0      1      0      0      0      0', &
 '', &
-'                               August 19, 2026                where(7fortran)', &
+'                              October 31, 2026                where(7fortran)', &
 '']
 
 shortname="where"
@@ -32944,7 +33082,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                write(7fortran)', &
+'                              October 31, 2026                write(7fortran)', &
 '']
 
 shortname="write"
@@ -33449,7 +33587,7 @@ integer                              :: iback
       !   do
       !      call print_dictionary_usage()
       !      read(*,'(a)')string
-      !      if(string.eq.'.')exit
+      !      if(string == '.')exit
       !      call prototype_to_dictionary(string)
       !   enddo
       call print_dictionary_usage()
@@ -34299,9 +34437,9 @@ function change_leading_underscore_to_prefix(string) result(newstring)
 character(len=*) :: string
 character(len=:),allocatable :: newstring
 ! @ is treated as a special character in powershell so allow the underscore to be a prefix
-!x!   if(string.eq.'')then
+!x!   if(string == '')then
 !x!      newstring=string
-!x!   elseif(string(1:1).eq.'_')then
+!x!   elseif(string(1:1) == '_')then
 !x!      newstring=G_RESPONSE_PREFIX//string(2:)
 !x!   else
       newstring=string
@@ -34702,7 +34840,7 @@ end subroutine prototype_to_dictionary
 !!       write(*,*)color,'not in the list'
 !!    endif
 !!
-!!    if(size(ints).eq.3)then
+!!    if(size(ints) == 3)then
 !!       write(*,*)'ints(:) has expected number of values'
 !!    else
 !!       write(*,*)'ints(:) does not have expected number of values'
@@ -34843,12 +34981,12 @@ character(len=:),allocatable          :: kludge(:)
       iilen=len_trim(val_local)
       call locate_key(long,place)                  ! find where string is or should be
       if(place < 1)then                                ! if string was not found insert it
-         call insert_(keywords,long,iabs(place))
-         call insert_(values,val_local,iabs(place))
-         call insert_(counts,iilen,iabs(place))
-         call insert_(shorts,short,iabs(place))
-         call insert_(present_in,.true.,iabs(place))
-         call insert_(mandatory,set_mandatory,iabs(place))
+         call insert_(keywords,long,abs(place))
+         call insert_(values,val_local,abs(place))
+         call insert_(counts,iilen,abs(place))
+         call insert_(shorts,short,abs(place))
+         call insert_(present_in,.true.,abs(place))
+         call insert_(mandatory,set_mandatory,abs(place))
       else
          if(present_in(place))then                      ! if multiple keywords append values with space between them
             if(G_append)then
@@ -35462,7 +35600,7 @@ integer :: iend
    endif
    if(.not.return_with_suffix)then
       iend=index(base,'.',back=.true.)
-      if(iend.gt.1)then
+      if(iend > 1)then
          base=base(:iend-1)
       endif
    endif
@@ -35637,7 +35775,7 @@ logical                      :: next_mandatory
          endif
          call locate_key(current_argument_padded(2:),pointer)
          jj=len(current_argument)
-         if( (pointer <= 0.or.jj.ge.3).and.(G_STRICT) )then  ! name not found
+         if( (pointer <= 0.or.jj >= 3).and.(G_STRICT) )then  ! name not found
             if(G_DEBUG)write(*,gen)'<DEBUG>CMD_ARGS_TO_DICTIONARY:SHORT NOT FOUND:',current_argument_padded(2:)
             ! in strict mode this might be multiple single-character values
             do kk=2,jj
@@ -36979,7 +37117,7 @@ character(len=3),save        :: nan_string='NaN'
       endif
    else
       select case(local_chars(1:1))
-      case('z','Z','h','H')                                     ! assume hexadecimal
+      case('z','Z','h','H','u','U')                                     ! assume hexadecimal
          write(frmt,"('(Z',i0,')')")len(local_chars)
          read(local_chars(2:),frmt,iostat=ierr,iomsg=msg)intg
          valu=dble(intg)
@@ -37843,8 +37981,8 @@ integer           :: ierr
   decodebase=.false.
 
   ipound=index(string_local,'#')                                       ! determine if in form [-]base#whole
-  if(basein == 0.and.ipound > 1)then                                  ! split string into two values
-     call a2i(string_local(:ipound-1),basein_local,ierr)   ! get the decimal value of the base
+  if(basein == 0.and.ipound > 1)then                                   ! split string into two values
+     call a2i(string_local(:ipound-1),basein_local,ierr)               ! get the decimal value of the base
      string_local=string_local(ipound+1:)                              ! now that base is known make string just the value
      if(basein_local >= 0)then                                         ! allow for a negative sign prefix
         out_sign=1
@@ -37915,13 +38053,13 @@ end function decodebase
 !!
 !!##DESCRIPTION
 !!
-!!    LOCATE_(3) finds the index where the VALUE is found or should
-!!    be found in an array. The array must be sorted in descending
-!!    order (highest at top). If VALUE is not found it returns the index
-!!    where the name should be placed at with a negative sign.
+!!    LOCATE_(3) finds the index where the VALUE is found or should be
+!!    found in an array. The array must be sorted in descending order
+!!    (highest at top). If VALUE is not found it returns the index where
+!!    the name should be placed at with a negative sign.
 !!
-!!    The array and list must be of the same type (CHARACTER, DOUBLEPRECISION,
-!!    REAL,INTEGER)
+!!    The array and list must be of the same type (CHARACTER,
+!!    DOUBLEPRECISION, REAL,INTEGER)
 !!
 !!##OPTIONS
 !!
@@ -38042,7 +38180,7 @@ integer                                 :: error
       maxtry=0
       place=-1
    else
-      maxtry=nint(log(float(arraysize))/log(2.0)+1.0)
+      maxtry=nint(log(real(arraysize))/log(2.0)+1.0)
       place=(arraysize+1)/2
    endif
    imin=1
@@ -38062,7 +38200,7 @@ integer                                 :: error
 
       if(imin > imax)then
          place=-imin
-         if(iabs(place) > arraysize)then ! ran off end of list. Where new value should go or an unsorted input array'
+         if(abs(place) > arraysize)then ! ran off end of list. Where new value should go or an unsorted input array'
             exit LOOP
          endif
          exit LOOP
@@ -40136,31 +40274,7 @@ end module M_match
  
 !>>>>> ./././/../GLINKS/M_strings/src/M_strings.F90
 !-----------------------------------------------------------------------------------------------------------------------------------
-#define  __INTEL_COMP        1
-#define  __GFORTRAN_COMP     2
-#define  __NVIDIA_COMP       3
-#define  __NAG_COMP          4
-#define  __LLVM_FLANG_COMP   5
-#define  __UNKNOWN_COMP   9999
-
-#define FLOAT128
-
-#ifdef __INTEL_COMPILER
-#   define __COMPILER__ __INTEL_COMP
-#elif __GFORTRAN__ == 1
-#   define __COMPILER__ __GFORTRAN_COMP
-#elif __flang__
-#   undef FLOAT128
-#   warning  NOTE: REAL128 not supported
-#   define __COMPILER__ __LLVM_FLANG_COMP
-#elif __NVCOMPILER
-#   undef FLOAT128
-#   warning  NOTE: REAL128 not supported
-#   define __COMPILER__ __NVIDIA_COMP
-#else
-#   define __COMPILER__ __UNKNOWN_COMP
-#   warning  NOTE: UNKNOWN COMPILER
-#endif
+#include "define_compiler.inc"
 !-----------------------------------------------------------------------------------------------------------------------------------
 !>
 !!##NAME
@@ -40180,8 +40294,8 @@ end module M_match
 !!
 !!  public entities:
 !!
-!!      use M_strings,only : split, slice, sep, delim, chomp, strtok
-!!      use M_strings,only : split2020, find_field
+!!      use M_strings,only : split, slice, sep, delim, chomp, strtok, &
+!!                         & split2020, find_field
 !!      use M_strings,only : substitute, change, modif, transliterate, &
 !!                         & reverse, squeeze
 !!      use M_strings,only : replace, join
@@ -40221,8 +40335,6 @@ end module M_match
 !!       sep     function interface to split(3f)
 !!       slice   subroutine parses string using specified delimiter characters
 !!               and stores beginning and ending positions in arrays
-!!       delim   subroutine parses string using specified delimiter characters
-!!               and store tokens into an array and records beginning and end
 !!       chomp   function consumes input line as it returns next token in a
 !!               string using specified delimiters
 !!       paragraph    convert a string into a paragraph
@@ -40233,6 +40345,11 @@ end module M_match
 !!       split2020   split a string using prototype of proposed standard
 !!                   procedure
 !!       find_field  parse a string into tokens
+!!
+!!       DEPRECATED
+!!
+!!       delim   subroutine parses string using specified delimiter characters
+!!               and store tokens into an array and records beginning and end
 !!
 !!   EDITING
 !!
@@ -42038,6 +42155,9 @@ end function chomp
 !!      store each par(n) into a separate variable in ARRAY (UNLESS
 !!      ARRAY(1) == '#N#')
 !!
+!!      This routine predates Fortran90. For versions using optional parameters
+!!      and allocatable arrays see split(3f) and slice(3f).
+!!
 !!      Also set ICOUNT to number of elements of array initialized, and
 !!      return beginning and ending positions for each element in IBEGIN(N)
 !!      and ITERM(N).
@@ -42050,8 +42170,6 @@ end function chomp
 !!
 !!      No checking for more than N parameters; If any more they are ignored.
 !!
-!!      This routine originates pre-Fortran90. A version using optional parameters
-!!      and allocatable arrays is on the TODO list.
 !!
 !!##OPTIONS
 !!    LINE       input string to parse into tokens
@@ -45095,11 +45213,23 @@ pure function a2s(array)  result (string)
 character(len=1),intent(in) :: array(:)
 character(len=SIZE(array))  :: string
 integer                     :: i
+#define A2S 0
 ! ----------------------------------------------------------------------------------------------------------------------------------
+#if A2S == 1
    forall( i = 1:size(array)) string(i:i) = array(i)
 ! ----------------------------------------------------------------------------------------------------------------------------------
-!  string=transfer(array,string)
-!  string=transfer(array,mold=string)
+#elif A25 == 2
+   string=transfer(array,string)
+! ----------------------------------------------------------------------------------------------------------------------------------
+#elif A25 == 3
+   string=transfer(array,mold=string)
+! ----------------------------------------------------------------------------------------------------------------------------------
+#else
+   do concurrent (i = 1:size(array))
+      string(i:i) = array(i)
+   enddo
+! ----------------------------------------------------------------------------------------------------------------------------------
+#endif
 end function a2s
 !===================================================================================================================================
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
@@ -45157,13 +45287,20 @@ pure function s2a(string)  RESULT (array)
 character(len=*),intent(in) :: string
 character(len=1)            :: array(len(string))
 integer                     :: i
-! ----------------------------------------------------------------------------------------------------------------------------------
+#define S2A 0
+#if S2A == 1
    forall(i=1:len(string)) array(i) = string(i:i)
-! ----------------------------------------------------------------------------------------------------------------------------------
-!  array=transfer(string,array)
-!  array=transfer(string,mold='a',size=len(string))
+#elif S2A == 2
+   array=transfer(string,array)
+#elif S2A == 3
+   array=transfer(string,mold='a',size=len(string))
+#else
+   do concurrent (i = 1:len(string))
+      array(i) = string(i:i)
+   enddo
+#endif
 end function s2a
-!===================================================================================================================================
+
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
 !===================================================================================================================================
 !>
@@ -47378,6 +47515,7 @@ end function noesc
 !!    be a binary, hexadecimal, or octal value. If the string contains
 !!    commas they are removed. If the string is of the form NN:MMM... or
 !!    NN#MMM then NN is assumed to be the base of the whole number.
+!!    Hexadecimal values may begin with "H" or "U" instead of "Z".
 !!
 !!    If an error occurs in the READ, IOSTAT is returned in IERR and
 !!    value is set to zero. if no error occurs, IERR=0.
@@ -47397,12 +47535,23 @@ end function noesc
 !!    program demo_string_to_value
 !!     use M_strings, only: string_to_value
 !!     implicit none
-!!     real              :: value
-!!     integer           :: ierr
-!!     character(len=80) :: string
-!!        string=' -40.5e-2 '
-!!        call string_to_value(string,value,ierr)
-!!        write(*,*) 'value of string ['//trim(string)//'] is ',value
+!!     real                          :: value
+!!     integer                       :: i
+!!     integer                       :: ierr
+!!     character(len=80),allocatable :: string(:)
+!!        string=[character(len=80) :: &
+!!                ' -40.5e-2 ',&
+!!                'U+FF      ',&
+!!                '16#ff     ',&
+!!                'zFF       ',&
+!!                '255       ',&
+!!                'hFF       ',&
+!!                'oFF       ']
+!!
+!!        do i=1,size(string)
+!!           call string_to_value(string(i),value,ierr)
+!!           write(*,*) 'value of string ['//trim(string(i))//'] is ',value
+!!        enddo
 !!    end program demo_string_to_value
 !!
 !!##AUTHOR
@@ -47494,7 +47643,7 @@ character(len=3),save        :: nan_string='NaN'
       endif
    else
       select case(local_chars(1:1))
-      case('z','Z','h','H')                                     ! assume hexadecimal
+      case('z','Z','h','H','u','U')                             ! assume hexadecimal
          frmt='(Z'//v2s(len(local_chars))//')'
          read(local_chars(2:),frmt,iostat=ierr,iomsg=iomsg)intg
          valu=dble(intg)
@@ -52383,27 +52532,28 @@ end function fmt
 !!##OPTIONS
 !!    STRING     The string input.
 !!
-!!    FIELD      The returned field. Blank if no field found.
+!!    FIELD     The returned field. Blank if no field found.
 !!
-!!    POSITION   On entry, the starting position for searching for the field.
-!!               Default is 1 if the argument is not present.
-!!               On exit, the starting position of the next field or
-!!               len(string)+1 if there is no following field.
+!!    POSITION  On entry, the starting position for searching for the field.
+!!              Default is 1 if the argument is not present.
+!!              On exit, the starting position of the next field or
+!!              len(string)+1 if there is no following field.
 !!
-!!    DELIMS     String containing the characters to be accepted as delimiters.
-!!               If this includes a blank character, then leading blanks are
-!!               removed from the returned field and the end delimiter may
-!!               optionally be preceded by blanks. If this argument is
-!!               not present, the default delimiter set is a blank.
+!!    DELIMS    String containing the characters to be accepted as delimiters.
+!!              If this includes a blank character, then leading blanks are
+!!              removed from the returned field and the end delimiter may
+!!              optionally be preceded by blanks. If this argument is
+!!              not present, the default delimiter set is a blank.
 !!
-!!    DELIM      Returns the actual delimiter that terminated the field.
-!!               Returns char(0) if the field was terminated by the end of
-!!               the string or if no field was found.
-!!               If blank is in delimiters and the field was terminated
-!!               by one or more blanks, followed by a non-blank delimiter,
-!!               the non-blank delimiter is returned.
+!!    DELIM     Returns the actual delimiter that terminated the field.
+!!              Returns char(0) if the field was terminated by the end of
+!!              the string or if no field was found.
 !!
-!!    FOUND      True if a field was found.
+!!              If blank is in delimiters and the field was terminated
+!!              by one or more blanks, followed by a non-blank delimiter,
+!!              the non-blank delimiter is returned.
+!!
+!!    FOUND     True if a field was found.
 !!
 !!##EXAMPLES
 !!
@@ -52687,7 +52837,7 @@ end subroutine find_field
 !!
 !! Sample of uses
 !!
-!!    program demo_sort2020
+!!    program demo_split2020
 !!    use M_strings, only : split2020
 !!    implicit none
 !!    character(len=*),parameter :: gen='(*("[",g0,"]":,","))'
@@ -52697,12 +52847,31 @@ end subroutine find_field
 !!       character (len=:), allocatable :: string
 !!       character (len=:), allocatable :: tokens(:)
 !!       character (len=*),parameter    :: set = " ,"
+!!
+!!     !basics
+!!
+!!       call basics('')
+!!       call basics(' ')
+!!       call basics('  ')
+!!       call basics('G')
+!!       call basics('     G')
+!!       call basics('     G    ')
+!!       call basics('     G    e   ')
+!!       call basics('G    e')
+!!
+!!     ! assigns the value ['first ','second','third ' ] to TOKENS
 !!       string = 'first,second,third'
 !!       call split2020(string, set, tokens )
 !!       write(*,gen)tokens
 !!
-!!     ! assigns the value ['first ','second','third ' ]
-!!     ! to TOKENS.
+!!       string =    'first,second,,fourth'
+!!       call split2020(string, set, tokens )
+!!       write(*,gen)tokens
+!!
+!!       string =    'first,second,,,fifth'
+!!       call split2020(string, set, tokens )
+!!       write(*,gen)tokens
+!!
 !!     endblock
 !!
 !!     ! Execution of BOUNDS form
@@ -52711,7 +52880,7 @@ end subroutine find_field
 !!       character (len=:), allocatable :: string
 !!       character (len=*),parameter    :: set = " ,"
 !!       integer, allocatable           :: first(:), last(:)
-!!       string =    'first,second,,forth'
+!!       string =    'first,second,,fourth'
 !!       call split2020 (string, set, first, last)
 !!       write(*,gen)first
 !!       write(*,gen)last
@@ -52735,7 +52904,14 @@ end subroutine find_field
 !!         endif
 !!       enddo
 !!     endblock
-!!    end program demo_sort2020
+!!    contains
+!!    subroutine basics(string)
+!!    character(len=*),intent(in)  :: string
+!!    character(len=:),allocatable :: tokens(:)
+!!       call split2020(string,' ', tokens )
+!!       write(*,gen)string,tokens
+!!    end subroutine basics
+!!    end program demo_split2020
 !!
 !!   Results:
 !!
@@ -52762,10 +52938,12 @@ end subroutine find_field
 !!
 !!##VERSION
 !!    version 0.1.0, copyright 2020, Milan Curcic
-pure subroutine split_tokens(string, set, tokens, separator)
+! pure
+subroutine split_tokens(string, set, tokens, separator)
 ! Splits a string into tokens using characters in set as token delimiters.
 ! If present, separator contains the array of token delimiters.
 character(*), intent(in)                      :: string
+character(len=len(string))                    :: clone
 character(*), intent(in)                      :: set
 character(:), allocatable, intent(out)        :: tokens(:)
 character, allocatable, intent(out), optional :: separator(:)
@@ -52796,18 +52974,21 @@ integer                                       :: imax
 
   end subroutine split_tokens
 !===================================================================================================================================
-  pure subroutine split_first_last(string, set, first, last)
+! pure
+  subroutine split_first_last(string, set, first, last)
      ! Computes the first and last indices of tokens in input string, delimited
      ! by the characters in set, and stores them into first and last output
      ! arrays.
-    character(*), intent(in)          :: string
-    character(*), intent(in)          :: set
-    integer, allocatable, intent(out) :: first(:)
-    integer, allocatable, intent(out) :: last(:)
+    character(*), intent(in)            :: string
+    character(*), intent(in)            :: set
+    integer, allocatable, intent(out)   :: first(:)
+    integer, allocatable, intent(out)   :: last(:)
 
-    character                         :: set_array(len(set))
-    logical, dimension(len(string))   :: is_first, is_last, is_separator
-    integer                           :: n, slen
+    character                           :: set_array(len(set))
+    logical, dimension(0:len(string)+1) :: is_first, is_last, is_separator
+    integer                             :: i, n, slen
+    !D!character(len=*),parameter          :: g0='(*(g0))'
+    !D!character(len=*),parameter          :: g1='(*(g0,1x))'
 
     slen = len(string)
 
@@ -52815,31 +52996,47 @@ integer                                       :: imax
       set_array(n) = set(n:n)
     enddo
 
+    is_separator(0)=.true.
+    is_separator(slen+1)=.true.
+
     do concurrent (n = 1:slen)
       is_separator(n) = any(string(n:n) == set_array)
     enddo
+    !D!write(0,g0)'GOT HERE 1:STRING      :',string,':'
+    !D!write(0,g0)'GOT HERE 2:IS_SEPARATOR:',is_separator
 
-    is_first = .false.
-    is_last = .false.
+    is_first=.false.
+    is_first(0)=.true.
+    is_first(slen+1)=.true.
+    is_last=.false.
+    is_last(0)=.true.
+    is_last(slen+1)=.true.
 
-    if (.not. is_separator(1)) is_first(1) = .true.
-
-    do concurrent (n = 2:slen-1)
+    do concurrent (n = 1:slen)
       if (.not. is_separator(n)) then
-        if (is_separator(n - 1)) is_first(n) = .true.
-        if (is_separator(n + 1)) is_last(n) = .true.
-      else
-        if (is_separator(n - 1)) then
-          is_first(n) = .true.
-          is_last(n-1) = .true.
-        endif
+         if (is_separator(n - 1)) is_first(n) = .true.
+         if (is_separator(n + 1)) is_last(n) = .true.
+      endif
+      if ( is_separator(n))then
+         if (is_separator(n-1)) is_first(n) = .true.
+         if (is_separator(n-1)) is_last(n) = .true.
       endif
     enddo
+    !D!write(0,g0)'GOT HERE 3:IS_FIRST    :',is_first
+    !D!write(0,g0)'GOT HERE 4:IS_LAST     :',is_last
 
-    if (.not. is_separator(slen)) is_last(slen) = .true.
-
-    first = pack([(n, n = 1, slen)], is_first)
-    last = pack([(n, n = 1, slen)], is_last)
+    first = pack([(n, n = 1, slen)], is_first(1:slen))
+    last = pack([(n, n = 1, slen)], is_last(1:slen))
+    do i=1,size(last)
+       !D!write(0,g1)'GOT HERE 4:A:DELTA:',last(i)-first(i)
+       if(last(i)-first(i).eq.0)then
+          if(scan(string(first(i):last(i)),set).ne.0)then
+             last(i)=last(i)-1
+          endif
+       endif
+    enddo
+    !D!write(0,g1)'GOT HERE 5:FIRST    :',first
+    !D!write(0,g1)'GOT HERE 6:LAST     :',last
 
   end subroutine split_first_last
 !===================================================================================================================================
@@ -52890,7 +53087,8 @@ integer                                       :: imax
 !===================================================================================================================================
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
 !===================================================================================================================================
-pure function string_tokens(string, set) result(tokens)
+! pure
+function string_tokens(string, set) result(tokens)
 ! Splits a string into tokens using characters in set as token delimiters.
 character(*), intent(in)  :: string
 character(*), intent(in)  :: set
@@ -54739,62 +54937,43 @@ end module M_strings
 !!      use M_attr, only : alert ! generate standard messages
 !!
 !!##DESCRIPTION
-!!    M_attr(3f) is a Fortran module that uses common ANSI escape sequences
-!!    to control terminal text attributes.
+!!    M_attr(3f) is a Fortran module that outputs common ANSI escape
+!!    sequences to control terminal text attributes using formatting
+!!    directives that resemble HTML which are replaced with in-band escape
+!!    sequences.
 !!
-!!         use M_attr
-!!         write(*,*)attr('<red>Red Text!</red> <green>Green Text!</green>')
-!!         end
+!!         program sample
+!!         use M_attr, only : attr
+!!          write(*,*)attr('<red>Red Text!</red> <green>Green Text!</green>')
+!!         end program sample
 !!
-!!    It is designed to use three simple procedures to
+!!    M_attr(3f) Uses three simple procedures to
 !!
-!!     + Specify attributes using simple HTML-like syntax
-!!     + allow the sequences to be suppressed when desired
-!!     + permit the  user program to completely customize the keywords.
-!!       The user can add, delete and replace the sequences associated with
-!!       a keyword without changing the code.
+!!     + display text with specified attributes
+!!     + allow the attributes to be suppressed when desired, which is
+!!       commonly the case when the output is not going to a terminal.
+!!     + permit the  user program to completely customize the keywords
+!!       and the output they generate. That is, the user can add, delete and
+!!       replace the sequences associated with a keyword without changing
+!!       the code.
 !!
-!!    One advantage of the approach of using formatting directives which
-!!    are replaced with in-band escape sequences is that it is easy to turn
-!!    off when running batch.
-!!
-!!    Another important capability is that programs can be run in "raw" mode
-!!    and create a simple text file with the formatting directives in it
+!!    Using this HTML-like approach allows for the ability to run in "raw"
+!!    mode to create a simple text file with the formatting directives in it
 !!    that can then be read back in by a simple filter program that strips
 !!    it back to plain text( see app/plain.f90), or displays it to a screen
-!!    in color(see app/light.f90) or perhaps converts it to another format.
+!!    in color(see app/light.f90) or perhaps converts it to another format
+!!    like HTML or RTF.
 !!
-!!    So this approach makes it trivial to read specially-formatted data
-!!    from a file like a message catalog (perhaps with various versions in
-!!    different languages) and colorize it or display it as plain text
+!!    An example of putting this to use is a case where text including
+!!    the directives  is read from a "message catalog" file with various
+!!    versions in different languages and colorizing  it when displaying
+!!    it to a terminal but printing it as plain text when writing to a file.
 !!
 !!    By making each line self-contained (by default) lines can be filtered
 !!    by external utilities and still display correctly.
 !!
-!!##ACCESS
-!!    Via git(1):
-!!
-!!        git clone https://github.com/urbanjost/M_attr.git
-!!        cd M_attr/src
-!!        # change Makefile if not using one of the listed compilers
-!!        make clean; make gfortran    # for gfortran
-!!        make clean; make ifort       # for ifort
-!!        make clean; make nvfortran   # for nvfortran
-!!
-!!    This will compile the M_attr module and example programs.
-!!
-!!    Alternatively, via fpm (see https://github.com/fortran-lang/fpm):
-!!
-!!         git clone https://github.com/urbanjost/M_attr.git
-!!
-!!    or just list it as a dependency in your fpm.toml project file.
-!!
-!!         [dependencies]
-!!         M_attr = { git = "https://github.com/urbanjost/M_attr.git" }
-!!
 !!##LIMITATIONS
 !!   o colors are not nestable.
-!!   o keywords are case-sensitive,
 !!   o ANSI escape sequences are not universally supported by
 !!     all terminal emulators; and normally should be suppressed
 !!     when not going to a tty device. Therefore, you should use
@@ -54804,7 +54983,8 @@ end module M_strings
 !!     MSWindows console windows, it is best to use Windows 10+ and/or
 !!     the Linux mode; you may have to enable ANSI escape sequence
 !!     mode on MSWindows. It does work as-is with CygWin and MinGW and
-!!     Putty windows and mintty(1) as tested.
+!!     Putty windows and mintty(1).
+!!   o keywords are case-sensitive,
 !!
 !!##EXAMPLES
 !!
@@ -54821,32 +55001,38 @@ end module M_strings
 !!     real :: value
 !!
 !!        write(*,'(a)')&
-!!        &attr('   <r><W><bo> ERROR: </W>red text on a white background</y>')
+!!        &attr('   <r><W><bo> ERROR: </W>red text on a white background</r>')
 !!
 !!        value=3.4567
 !!        write(line,fmt=f) value
+!!
+!!        ! write string highlighted with color
 !!        write(*,'(a)')attr(trim(line))
 !!
-!!        ! write same string as plain text
 !!        write(*,*)
+!!
+!!        ! write same string as plain text
 !!        call attr_mode(manner='plain')
 !!        write(*,'(a)')attr(trim(line))
 !!
+!!        ! return to color mode
 !!        call attr_mode(manner='color')
-!!        ! use pre-defined or user defined strings
-!!        write(*,*)
-!!        write(*,'(a)')attr('<ERROR> Woe is nigh.')
-!!        write(*,'(a)')attr('<WARNING> The night is young.')
-!!        write(*,'(a)')attr('<INFO> It is Monday')
 !!
-!!        call alert('<ERROR>', 'Woe is nigh.')
-!!        call alert('<WARNING>', 'The night is young.')
-!!        call alert('<INFO>', 'It is Monday')
+!!        ! use pre-defined strings
+!!        write(*,*)
+!!        write(*,'(a)')attr('   <ERROR> Woe is nigh.')
+!!        write(*,'(a)')attr('   <WARNING> The night is young.')
+!!        write(*,'(a)')attr('   <INFO> It is Monday')
+!!
+!!        call alert('   <ERROR>', 'Woe is nigh.')
+!!        call alert('   <WARNING>', 'The night is young.')
+!!        call alert('   <INFO>', 'It is Monday')
 !!
 !!        ! create a custom mnemonic
 !!        call attr_update('MYERROR',attr(&
 !!        ' <R><e> E<w>-<e>R<w>-<e>R<w>-<e>O<w>-<e>R: </e></R></bo>'&
 !!        ))
+!!        ! use new attribute string
 !!        write(*,*)
 !!        write(*,'(a)')attr('<MYERROR> my custom message style')
 !!
@@ -54961,7 +55147,6 @@ character(len=*),parameter  :: BG_INTENSE='10'
 character(len=*),parameter  :: ON=''
 character(len=*),parameter  :: OFF='2'
 
-
 ! foreground colors
 character(len=*),parameter,public :: fg_red      =  CODE_START//FG//RED//CODE_END
 character(len=*),parameter,public :: fg_cyan     =  CODE_START//FG//CYAN//CODE_END
@@ -55044,6 +55229,8 @@ contains
 !!                   where the current attributes are color names,
 !!                   bold, italic, underline, ...
 !!
+!!                   Note that keywords are case-sensitive,
+!!
 !!    reset          By default, a sequence to clear all text attributes
 !!                   is sent at the end of each returned line if an escape
 !!                   character appears in the output string. This can be
@@ -55059,7 +55246,8 @@ contains
 !!                   to generate consistent right borders for non-default
 !!                   background colors for a text block.
 !!##KEYWORDS
-!!    primary default keywords
+!!
+!!    Pre-defined keywords to use to select attributes
 !!
 !!      colors:
 !!        r,         red,       R,  RED
@@ -55122,14 +55310,14 @@ contains
 !!    and sets all text attributes to their initial defaults.
 !!
 !!##LIMITATIONS
-!!    o colors are not nestable, keywords are case-sensitive,
-!!    o not all terminals obey the sequences. On Windows, it is best if
-!!      you use Windows 10+ and/or the Linux mode; although it has worked
+!!    o not all terminals obey the sequences. On Microsoft-Windows, it is best if
+!!      you use MS-Windows 10+ and/or the Linux mode; although it has worked
 !!      with all CygWin and MinGW and Putty windows and mintty.
 !!    o you should use "<gt>" and "<lt>" instead of ">" and "<" in a string
 !!      processed by attr(3f) instead of in any plain text output so that
 !!      the raw mode will create correct input for the attr(3f) function
 !!      if read back in.
+!!    o colors are not nestable
 !!
 !!##EXAMPLES
 !!
@@ -55137,15 +55325,10 @@ contains
 !!
 !!     program demo_attr
 !!     use M_attr, only : attr, attr_mode, attr_update
-!!        call printstuff('defaults')
-!!
-!!        call attr_mode(manner='plain')
+!!        call printstuff('default')
 !!        call printstuff('plain:')
-!!
 !!        call printstuff('raw')
-!!
-!!        call attr_mode(manner='color')
-!!        call printstuff('')
+!!        call printstuff('color')
 !!
 !!        write(*,'(a)') attr('TEST ADDING A CUSTOM SEQUENCE:')
 !!        call attr_update('blink',char(27)//'[5m')
@@ -55153,13 +55336,13 @@ contains
 !!        write(*,'(a)') attr('<blink>Items for Friday</blink>')
 !!
 !!     contains
-!!     subroutine printstuff(label)
-!!     character(len=*),intent(in)  :: label
+!!     subroutine printstuff(manner)
+!!     character(len=*),intent(in)  :: manner
 !!     character(len=:),allocatable :: array(:)
-!!       call attr_mode(manner=label)
+!!       call attr_mode(manner=manner)
 !!
 !!       array=[character(len=60) ::    &
-!!        'TEST MANNER='//label,                      &
+!!        'TEST MANNER='//manner,                     &
 !!        '<r>RED</r>,<g>GREEN</g>,<b>BLUE</b>',      &
 !!        '<c>CYAN</c>,<m>MAGENTA</g>,<y>YELLOW</y>', &
 !!        '<w>WHITE</w> and <e>EBONY</e>']
@@ -55515,20 +55698,22 @@ end subroutine vt102
 !!        character(len=*),intent(in) :: manner
 !!
 !!##DESCRIPTION
-!!    Turn off the generation of strings associated with the HTML keywords
-!!    in the string generated by the attr(3f) function, or display the
-!!    text in raw mode as it was passed to attr(3f) or return to ANSI
-!!    escape control sequence generation.
+!!    When using the attr(1) function turn on or off the generation of
+!!    strings associated with the HTML keywords or display the text in raw
+!!    mode as it was passed to attr(3f) or return to ANSI escape control
+!!    sequence generation.
 !!
 !!##OPTIONS
 !!    MANNER  The current manners or modes supported via the attr_mode(3f)
 !!             procedure are
 !!
-!!         plain          suppress the output associated with keywords
-!!         color(default) commonly supported escape sequences
-!!         raw            echo the input to attr(3f) as its output
-!!         reload         restore original keyword meanings deleted or
-!!                        replaced by calls to attr_update(3f).
+!!         color(default)  commonly supported escape sequences
+!!         raw             echo the input to attr(3f) as its output
+!!         plain           suppress the primary output associated with
+!!                         keywords
+!!
+!!         reload          restore original keyword meanings deleted or
+!!                         replaced by calls to attr_update(3f).
 !!
 !!##EXAMPLES
 !!
@@ -55614,7 +55799,7 @@ end subroutine wipe_dictionary
 !!
 !!##SYNOPSIS
 !!
-!!    subroutine attr_update(key,val)
+!!    subroutine attr_update(key[,val[,mono_val]])
 !!
 !!     character(len=*),intent(in)           :: key
 !!     character(len=*),intent(in),optional  :: val
@@ -55708,9 +55893,9 @@ if(present(valin))then
    call locate(keywords,key,place)
    ! if string was not found insert it
    if(place.lt.1)then
-      call insert(keywords,key,iabs(place))
-      call insert(values,val,iabs(place))
-      call insert(mono_values,mono_val,iabs(place))
+      call insert(keywords,key,abs(place))
+      call insert(values,val,abs(place))
+      call insert(mono_values,mono_val,abs(place))
    else
       call replace(values,val,place)
       call replace(mono_values,mono_val,place)
@@ -55764,7 +55949,7 @@ integer                                 :: error
       maxtry=0
       place=-1
    else
-      maxtry=nint(log(float(arraysize))/log(2.0)+1.0)
+      maxtry=nint(log(real(arraysize))/log(2.0)+1.0)
       place=(arraysize+1)/2
    endif
    imin=1
@@ -55782,7 +55967,7 @@ integer                                 :: error
       endif
       if(imin.gt.imax)then
          place=-imin
-         if(iabs(place).gt.arraysize)then ! ran off end of list. Where new value should go or an unsorted input array'
+         if(abs(place).gt.arraysize)then ! ran off end of list. Where new value should go or an unsorted input array'
             exit LOOP
          endif
          exit LOOP
@@ -56080,7 +56265,6 @@ end subroutine alert
 !!
 !!   Output
 !!
-!!
 !!##AUTHOR
 !!    John S. Urban
 !!
@@ -56137,7 +56321,6 @@ character(len=:),allocatable  :: sep_local
 contains
 
 subroutine print_generic(generic)
-!use, intrinsic :: iso_fortran_env, only : int8, int16, int32, biggest=>int64, real32, real64, dp=>real128
 use,intrinsic :: iso_fortran_env, only : int8, int16, int32, int64, real32, real64, real128
 class(*),intent(in) :: generic
    select type(generic)
@@ -56147,7 +56330,7 @@ class(*),intent(in) :: generic
       type is (integer(kind=int64));    write(line(istart:),'(i0)') generic
       type is (real(kind=real32));      write(line(istart:),'(1pg0)') generic
       type is (real(kind=real64));      write(line(istart:),'(1pg0)') generic
-      type is (real(kind=real128));     write(line(istart:),'(1pg0)') generic
+      !type is (real(kind=real128));     write(line(istart:),'(1pg0)') generic
       type is (logical);                write(line(istart:),'(l1)') generic
       type is (character(len=*));       write(line(istart:),'(a)') trim(generic)
       type is (complex);                write(line(istart:),'("(",1pg0,",",1pg0,")")') generic
@@ -56209,7 +56392,6 @@ integer                       :: increment
 contains
 
 subroutine print_generic(generic)
-!use, intrinsic :: iso_fortran_env, only : int8, int16, int32, biggest=>int64, real32, real64, dp=>real128
 use,intrinsic :: iso_fortran_env, only : int8, int16, int32, int64, real32, real64, real128
 class(*),intent(in),optional :: generic(:)
 integer :: i
@@ -56220,8 +56402,7 @@ integer :: i
       type is (integer(kind=int64));    write(line(istart:),'("[",*(i0,1x))') generic
       type is (real(kind=real32));      write(line(istart:),'("[",*(1pg0,1x))') generic
       type is (real(kind=real64));      write(line(istart:),'("[",*(1pg0,1x))') generic
-      type is (real(kind=real128));     write(line(istart:),'("[",*(1pg0,1x))') generic
-      !type is (real(kind=real256));     write(error_unit,'(1pg0)',advance='no') generic
+      !type is (real(kind=real128));     write(line(istart:),'("[",*(1pg0,1x))') generic
       type is (logical);                write(line(istart:),'("[",*(l1,1x))') generic
       type is (character(len=*));       write(line(istart:),'("[",:*("""",a,"""",1x))') (trim(generic(i)),i=1,size(generic))
       type is (complex);                write(line(istart:),'("[",*("(",1pg0,",",1pg0,")",1x))') generic
@@ -56238,29 +56419,7 @@ end module M_attr
  
 !>>>>> ./././/../GLINKS/M_io/src/M_io.F90
 !-----------------------------------------------------------------------------------------------------------------------------------
-#define  __INTEL_COMP        1
-#define  __GFORTRAN_COMP     2
-#define  __NVIDIA_COMP       3
-#define  __NAG_COMP          4
-#define  __LLVM_FLANG_COMP   5
-#define  __UNKNOWN_COMP   9999
-
-#define FLOAT128
-
-#ifdef __INTEL_COMPILER
-#   define __COMPILER__ __INTEL_COMP
-#elif __GFORTRAN__ == 1
-#   define __COMPILER__ __GFORTRAN_COMP
-#elif __flang__
-#   undef FLOAT128
-#   define __COMPILER__ __LLVM_FLANG_COMP
-#elif __NVCOMPILER
-#   undef FLOAT128
-#   define __COMPILER__ __NVIDIA_COMP
-#else
-#   define __COMPILER__ __UNKNOWN_COMP
-#   warning  NOTE: UNKNOWN COMPILER
-#endif
+#include "define_compiler.inc"
 !-----------------------------------------------------------------------------------------------------------------------------------
 !===================================================================================================================================
 MODULE M_io
@@ -56294,8 +56453,10 @@ public separator
 public lookfor
 public which
 public get_env
-public is_hidden_file
+public expand_env
+public get_arg
 public getname
+public is_hidden_file
 
 public putchar
 public getchar
@@ -56352,6 +56513,14 @@ interface get_env
    module procedure get_env_character
    module procedure get_env_logical
 end interface get_env
+
+interface get_arg
+   module procedure get_arg_integer
+   module procedure get_arg_real
+   module procedure get_arg_double
+   module procedure get_arg_character
+   module procedure get_arg_logical
+end interface get_arg
 
 type :: force_keywd_hack  ! force keywords, using @awvwgk method
 end type force_keywd_hack
@@ -56486,7 +56655,7 @@ character(len=4096),save    :: lastname=' '       ! name called with last time t
 integer                     :: ilen
 integer                     :: itimes
 integer                     :: iscr
-integer                     :: ios
+integer                     :: iostat
 logical                     :: verbose_local
 logical                     :: create_local
 !-----------------------------------------------------------------------------------------------------------------------------------
@@ -56521,8 +56690,8 @@ logical                     :: create_local
          if(.not.around)then                         ! file name does not exist, can use it as-is
             uniq=trim(name)
             if(create_local)then
-               open(newunit=iscr,file=uniq,iostat=ios,status='new')
-               close(unit=iscr,iostat=ios)
+               open(newunit=iscr,file=uniq,iostat=iostat,status='new')
+               close(unit=iscr,iostat=iostat)
             endif
             return
          endif
@@ -56552,8 +56721,8 @@ logical                     :: create_local
             call journal('c','*uniq* name='//trim(uniq)) ! write out message reporting name used
          endif
          if(create_local)then
-            open(newunit=iscr,file=uniq,iostat=ios,status='new')
-            close(unit=iscr,iostat=ios)
+            open(newunit=iscr,file=uniq,iostat=iostat,status='new')
+            close(unit=iscr,iostat=iostat)
          endif
          uniq=trim(uniq)
          return                                       ! return successfully
@@ -56599,26 +56768,26 @@ end function uniq
 !!    implicit none
 !!    character(len=4096)  :: filename
 !!    character(len=20)    :: mode
-!!    integer              :: ios
+!!    integer              :: iostat
 !!    character(len=256)   :: message
 !!    integer              :: lun
 !!       do
 !!          write(*,'(a)',advance='no')'enter filename>'
-!!          read(*,'(a)',iostat=ios)filename
-!!          if(ios /= 0)exit
+!!          read(*,'(a)',iostat=iostat)filename
+!!          if(iostat /= 0)exit
 !!          write(*,'(a)',advance='no')'enter mode ([rwa][bt][+]>'
-!!          read(*,'(a)',iostat=ios)mode
-!!          if(ios /= 0)exit
-!!          lun=fileopen(filename,mode,ios)
-!!          if(ios == 0)then
+!!          read(*,'(a)',iostat=iostat)mode
+!!          if(iostat /= 0)exit
+!!          lun=fileopen(filename,mode,iostat)
+!!          if(iostat == 0)then
 !!             write(*,*)'OPENED'
 !!          else
-!!             write(*,*)'ERROR: IOS=',ios
+!!             write(*,*)'ERROR: iostat=',iostat
 !!          endif
 !!          if(lun /= -1)then
 !!             call print_inquire(lun,'')
-!!             close(lun,iostat=ios,iomsg=message)
-!!             if(ios /= 0)then
+!!             close(lun,iostat=iostat,iomsg=message)
+!!             if(iostat /= 0)then
 !!                write(*,'(a)')trim(message)
 !!             endif
 !!          endif
@@ -56635,7 +56804,7 @@ subroutine print_inquire(lun_in,namein_in) ! Version: JSU-1997-12-31, 2020-01-11
 
 integer,intent(in),optional             :: lun_in        ! if unit >= 0 then query by unit number, else by name
 character(len=*),intent(in),optional    :: namein_in
-integer                        :: ios
+integer                        :: iostat
 character(len=256)             :: message
 character(len=:),allocatable   :: namein
 integer                        :: lun
@@ -56708,7 +56877,7 @@ character(len=20)             :: stream         ; namelist/inquire/stream
      &   round=round,                                                                                    &
      &   blank=blank,decimal=decimal,delim=delim,encoding=encoding,pad=pad,                              &
      &   named=named,opened=opened,exist=exist,number=number,pending=pending,asynchronous=asynchronous,  &
-     &   iostat=ios,err=999,iomsg=message)
+     &   iostat=iostat,err=999,iomsg=message)
     elseif(namein /= '')then
          call journal('sc','*print_inquire* checking file:'//namein)
          inquire(file=namein,                                                                            &
@@ -56722,7 +56891,7 @@ character(len=20)             :: stream         ; namelist/inquire/stream
      &   round=round,                                                                                    &
      &   blank=blank,decimal=decimal,delim=delim,encoding=encoding,pad=pad,                              &
      &   named=named,opened=opened,exist=exist,number=number,pending=pending,asynchronous=asynchronous,  &
-     &   iostat=ios,err=999,iomsg=message)
+     &   iostat=iostat,err=999,iomsg=message)
      if(name == '')name=namein
     else
        call journal('sc','*print_inquire* must specify either filename or unit number')
@@ -56734,8 +56903,8 @@ character(len=20)             :: stream         ; namelist/inquire/stream
 999   continue
    call journal('sc','*print_inquire* bad inquire')
 !  If an error condition occurs during execution of an INQUIRE  statement,
-!  all of the inquiry identifiers except ios become undefined.
-   call journal('sc','*print_inquire* inquire call failed,iostat=',ios,'message=',message)
+!  all of the inquiry identifiers except iostat become undefined.
+   call journal('sc','*print_inquire* inquire call failed,iostat=',iostat,'message=',message)
 end subroutine print_inquire
 !===================================================================================================================================
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
@@ -56786,15 +56955,16 @@ function separator() result(sep)
 
 ! use the pathname returned as arg0 to determine pathname separator
 implicit none
-integer                      :: ios
+integer                      :: iostat
 integer                      :: i
-logical                      :: existing=.false.
+logical                      :: existing
 character(len=1)             :: sep
 !*!IFORT BUG:character(len=1),save        :: sep_cache=' '
 integer,save                 :: isep=-1
 character(len=4096)          :: name
 character(len=:),allocatable :: envnames(:)
 
+    existing=.false. ! some compilers complain value not initialized
     ! NOTE:  A parallel code might theoretically use multiple OS
     !*!FORT BUG:if(sep_cache /= ' ')then  ! use cached value.
     !*!FORT BUG:    sep=sep_cache
@@ -56808,8 +56978,8 @@ character(len=:),allocatable :: envnames(:)
     ! simple, but does not work with ifort
     ! most MSWindows environments see to work with backslash even when
     ! using POSIX filenames to do not rely on '\.'.
-    inquire(file='/.',exist=existing,iostat=ios,name=name)
-    if(existing.and.ios == 0)then
+    inquire(file='/.',exist=existing,iostat=iostat,name=name)
+    if(existing.and.iostat == 0)then
         sep='/'
         exit FOUND
     endif
@@ -57006,7 +57176,7 @@ doubleprecision,allocatable  :: dline(:)
 contains
     subroutine cleanse()
     integer :: i,j,k
-    integer :: ios
+    integer :: iostat
     integer :: ikeep
     character(len=:),allocatable :: words(:), line
     doubleprecision :: value
@@ -57033,8 +57203,8 @@ contains
        enddo
        call split(page(i),words)
        do k=1,size(words)
-          read(words(k),*,iostat=ios)value
-          if(ios == 0)then
+          read(words(k),*,iostat=iostat)value
+          if(iostat == 0)then
              line=line//crop(words(k))//' '
           endif
        enddo
@@ -57106,7 +57276,7 @@ end subroutine read_table_r
 !!                 open(unit=igetunit, file=filename,     &
 !!                 & action="read", iomsg=message,        &
 !!                 & form="unformatted", access="stream", &
-!!                 & status='old',iostat=ios)
+!!                 & status='old',iostat=iostat)
 !!
 !!               An exception is that although stdin cannot currently
 !!               generally be treated as a stream file the data
@@ -57275,7 +57445,7 @@ end subroutine fileread
 !!                    open(unit=igetunit, file=filename,     &
 !!                    & action="read", iomsg=message,        &
 !!                    & form="unformatted", access="stream", &
-!!                    & status='old',iostat=ios)
+!!                    & status='old',iostat=iostat)
 !!
 !!                  An exception is that although stdin cannot currently
 !!                  generally be treated as a stream file the data
@@ -57339,9 +57509,9 @@ class(*),intent(in)                      :: filename    ! filename to shlep
 character(len=1),allocatable,intent(out) :: text(:)     ! array to hold file
 integer,intent(out),optional             :: length      ! length of longest line
 integer,intent(out),optional             :: lines       ! number of lines
-integer :: nchars=0             ! holds size of file
+integer :: nchars               ! holds size of file
 integer :: igetunit             ! use newunit=igetunit in f08
-integer :: ios=0                ! used for I/O error status
+integer :: iostat               ! used for I/O error status
 integer :: length_local
 integer :: lines_local
 integer :: i
@@ -57349,6 +57519,8 @@ integer :: icount
 character(len=256)  :: message
 character(len=4096) :: label
 character(len=:),allocatable :: line
+   nchars=0
+   iostat=0
    length_local=0
    lines_local=0
    label=''
@@ -57357,21 +57529,21 @@ character(len=:),allocatable :: line
     type is (character(len=*))
        if(filename /= '-'.and.filename /= '' ) then
           open(newunit=igetunit, file=trim(filename), action="read", iomsg=message,&
-           &form="unformatted", access="stream",status='old',iostat=ios)
+           &form="unformatted", access="stream",status='old',iostat=iostat)
           label=filename
        else ! copy stdin to a scratch file
           call copystdin_C()
        endif
     type is (integer)
        if(filename /= stdin) then
-          rewind(unit=filename,iostat=ios,iomsg=message)
+          rewind(unit=filename,iostat=iostat,iomsg=message)
           igetunit=filename
        else ! copy stdin to a scratch file
           call copystdin_C()
        endif
        write(label,'("unit ",i0)')filename
    end select
-   if(ios == 0)then  ! if file was successfully opened
+   if(iostat == 0)then  ! if file was successfully opened
       inquire(unit=igetunit, size=nchars)
       if(nchars <= 0)then
          call stderr_local( '*filebyte* empty file '//trim(label) )
@@ -57380,8 +57552,8 @@ character(len=:),allocatable :: line
       ! read file into text array
       if(allocated(text))deallocate(text) ! make sure text array not allocated
       allocate ( text(nchars) )           ! make enough storage to hold file
-      read(igetunit,iostat=ios,iomsg=message) text      ! load input file -> text array
-      if(ios /= 0)then
+      read(igetunit,iostat=iostat,iomsg=message) text      ! load input file -> text array
+      if(iostat /= 0)then
          call stderr_local( '*filebyte* bad read of '//trim(label)//':'//trim(message) )
       endif
    else
@@ -57389,7 +57561,7 @@ character(len=:),allocatable :: line
       allocate ( text(0) )           ! make enough storage to hold file
    endif
 
-   close(iostat=ios,unit=igetunit)            ! close if opened successfully or not
+   close(iostat=iostat,unit=igetunit)            ! close if opened successfully or not
 
    if(present(lines).or.present(length))then  ! get length of longest line and number of lines
       icount=0
@@ -57514,13 +57686,13 @@ end subroutine filebyte
 !!    program demo_number_of_lines
 !!    use M_io,      only : number_of_lines, fileopen
 !!    implicit none
-!!    integer :: ios
+!!    integer :: iostat
 !!    integer :: lun
-!!       lun=fileopen('test.txt','r',ios)
-!!       if(ios == 0)then
+!!       lun=fileopen('test.txt','r',iostat)
+!!       if(iostat == 0)then
 !!          write(*,*) number_of_lines(lun)
 !!       else
-!!          write(*,*)'ERROR: IOS=',ios
+!!          write(*,*)'ERROR: iostat=',iostat
 !!       endif
 !!    end program demo_number_of_lines
 !!
@@ -57533,16 +57705,16 @@ function number_of_lines(lun) result(nlines)
 !@(#) determine number or lines in file given a LUN to the open file
 integer,intent(in) :: lun
 
-integer            :: ios
+integer            :: iostat
 integer            :: nlines
 character(len=256) :: iomsg
 
-   if(lun /= stdin)rewind(lun,iostat=ios,iomsg=iomsg)
+   if(lun /= stdin)rewind(lun,iostat=iostat,iomsg=iomsg)
    nlines = 0
 
    do
-   read(lun, '(A)', end=99, iostat=ios,iomsg=iomsg)
-      if (ios /= 0) then
+   read(lun, '(A)', end=99, iostat=iostat,iomsg=iomsg)
+      if (iostat /= 0) then
          write(stderr,gen)'*number_of_lines*:',trim(iomsg)
          nlines=-1
          exit
@@ -57552,7 +57724,7 @@ character(len=256) :: iomsg
 
 99 continue
 
-   if(lun /= stdin)rewind(lun,iostat=ios,iomsg=iomsg)
+   if(lun /= stdin)rewind(lun,iostat=iostat,iomsg=iomsg)
 
 end function number_of_lines
 !===================================================================================================================================
@@ -57699,7 +57871,7 @@ integer                        :: iend
 integer                        :: ierr
 
 integer         :: i10                                            ! counter from start to end
-integer         :: ios                                            ! iostatus from INQUIRE
+integer         :: iostat                                         ! iostatus from INQUIRE
 logical         :: lopen                                          ! returned from INQUIRE
 logical         :: lexist                                         ! returned from INQUIRE
 !-----------------------------------------------------------------------------------------------------------------------------------
@@ -57714,14 +57886,14 @@ logical         :: lexist                                         ! returned fro
       case(stderr,stdin,stdout)
           cycle
       end select
-      inquire( unit=i10, opened=lopen, exist=lexist, iostat=ios )
-      if( ios == 0 )then                                          ! no error on inquire
+      inquire( unit=i10, opened=lopen, exist=lexist, iostat=iostat )
+      if( iostat == 0 )then                                       ! no error on inquire
          if(.not. lopen .and. lexist)then                         ! if unit number not in use, return it
             notopen = i10
             exit                                                  ! only need to find one, so return
          endif
       else
-         write(stderr,*)'*notopen*:error on unit ',i10,'=',ios
+         write(stderr,*)'*notopen*:error on unit ',i10,'=',iostat
       endif
    enddo
 !-----------------------------------------------------------------------------------------------------------------------------------
@@ -57968,11 +58140,11 @@ end function basename
 !!
 !!##SYNOPSIS
 !!
-!!   function fileopen(filename,mode,ios) result(lun)
+!!   function fileopen(filename,mode,iostat) result(lun)
 !!
 !!    character(len=*),intent(in)           :: filename
 !!    character(len=*),intent(in),optional  :: mode
-!!    integer,intent(out),optional          :: ios
+!!    integer,intent(out),optional          :: iostat
 !!    integer                               :: lun
 !!
 !!##DESCRIPTION
@@ -58057,15 +58229,15 @@ end function basename
 !!            either order: for example, "rb+" means the same thing as
 !!            "r+b" when used as a mode string.)
 !!
-!!    IOS    The error code returned by the OPEN(3f) statement ultimately
-!!           executed by this function. If not present the program stops on
-!!           an error.
+!!    IOSTAT  The error code returned by the OPEN(3f) statement ultimately
+!!            executed by this function. If not present the program stops on
+!!            an error.
 !!##RETURNS
 !!        FILEOPEN(3f) returns a Fortran unit number which you can use
 !!        for other file operations, unless the file you requested could
 !!        not be opened; in that situation, the result is -1 (a reserved
 !!        value that cannot be returned as a NEWUNIT value on an OPEN(3f))
-!!        and IOS will be non-zero.
+!!        and IOSTAT will be non-zero.
 !!
 !!##EXAMPLES
 !!
@@ -58103,11 +58275,11 @@ end function basename
 !!    John S. Urban
 !!##LICENSE
 !!    Public Domain
-function fileopen(filename,mode,ios) result(lun)
+function fileopen(filename,mode,iostat) result(lun)
 character(len=*),intent(in)           :: filename
 character(len=*),intent(in),optional  :: mode
-integer,intent(out),optional          :: ios
-integer                               :: lun, i, ios_local,ifound,gts
+integer,intent(out),optional          :: iostat
+integer                               :: lun, i, iostat_local,ifound,gts
 character(len=:),allocatable          :: local_mode
 character(len=256)                    :: message
 character(len=:),allocatable          :: action, position, access, form, status, file
@@ -58189,22 +58361,23 @@ logical                               :: verbose
          & 'STATUS=',trim(status)
    endif
    if(file /= ' ')then
-    open(file=file,newunit=lun,form=form,access=access,action=action,position=position,status=status,iostat=ios_local,iomsg=message)
+    open(file=file,newunit=lun,form=form,access=access,action=action,&
+            & position=position,status=status,iostat=iostat_local,iomsg=message)
    else
-    open(newunit=lun,form=form,access=access,action=action,status='scratch',iostat=ios_local,iomsg=message)
+    open(newunit=lun,form=form,access=access,action=action,status='scratch',iostat=iostat_local,iomsg=message)
    endif
    !  ACCESS    =  SEQUENTIAL  |  DIRECT       |  STREAM
    !  ACTION    =  READ|WRITE  |  READWRITE
    !  FORM      =  FORMATTED   |  UNFORMATTED
    !  POSITION  =  ASIS        |  REWIND       |  APPEND
    !  STATUS    =  NEW         |  REPLACE      |  OLD     |  SCRATCH   | UNKNOWN
-   if(ios_local /= 0)then
+   if(iostat_local /= 0)then
       call journal('sc','*fileopen* ',message)
       lun=-1
    endif
-   if(present(ios))then        ! caller has asked for status so let caller process any error
-      ios=ios_local
-   elseif(ios_local /= 0)then  ! caller did not ask for status so stop program on error
+   if(present(iostat))then        ! caller has asked for status so let caller process any error
+      iostat=iostat_local
+   elseif(iostat_local /= 0)then  ! caller did not ask for status so stop program on error
       stop 1
    endif
 end function fileopen
@@ -58218,17 +58391,17 @@ end function fileopen
 !!
 !!##SYNOPSIS
 !!
-!!     function fileclose(lun) result(ios)
+!!     function fileclose(lun) result(iostat)
 !!
 !!      integer,intent(in)       :: lun
-!!      integer                  :: ios
+!!      integer                  :: iostat
 !!##DESCRIPTION
 !!   A convenience command for closing a file that leaves an
 !!   error message in the current journal file if active.
 !!##OPTION
-!!   LUN unit number to close
+!!   LUN     unit number to close
 !!##RETURNS
-!!   IOS status value from CLOSE
+!!   IOSTAT  status value from CLOSE
 !!##EXAMPLES
 !!
 !!  Sample program:
@@ -58237,24 +58410,24 @@ end function fileopen
 !!     use M_io, only : fileclose, fileopen
 !!     implicit none
 !!     integer :: lun
-!!     integer :: ios, ierr
-!!        lun=fileopen('<input.txt',ios=ierr)
+!!     integer :: iostat, ierr
+!!        lun=fileopen('<input.txt',iostat=ierr)
 !!        if(ierr /= 0)then
 !!           write(*,*)'<ERROR> opening file'
 !!        endif
-!!        ios=fileclose(lun)
+!!        iostat=fileclose(lun)
 !!     end program demo_fileclose
 !!
 !!##AUTHOR
 !!    John S. Urban
 !!##LICENSE
 !!    Public Domain
-function fileclose(lun) result(ios)
+function fileclose(lun) result(iostat)
 integer,intent(in)       :: lun
-integer                  :: ios
+integer                  :: iostat
 character(len=256)       :: message
-   close(unit=lun,iostat=ios,iomsg=message)
-   if(ios /= 0)then
+   close(unit=lun,iostat=iostat,iomsg=message)
+   if(iostat /= 0)then
       call journal('sc','*fileclose* ',message)
       stop
    endif
@@ -58321,7 +58494,7 @@ character(len=*),intent(in)           :: filedata(:)
 character(len=*),intent(in),optional  :: status
 character(len=*),intent(in),optional  :: position
 integer                               :: ierr
-integer                               :: lun, i, ios, ilen
+integer                               :: lun, i, iostat, ilen
 character(len=256)                    :: message
 character(len=:),allocatable          :: file
 character(len=:),allocatable          :: local_status
@@ -58355,29 +58528,29 @@ character(len=:),allocatable          :: default_position
       & action='write', &           !  ACTION    =  READ|WRITE  |  READWRITE
       & position=local_position, &  !  POSITION  =  ASIS        |  REWIND       |  APPEND
       & status=local_status, &      !  STATUS    =  NEW         |  REPLACE      |  OLD     |  SCRATCH   | UNKNOWN
-      & iostat=ios, &
+      & iostat=iostat, &
       & iomsg=message)
    else
       lun=stdout
-      ios=0
+      iostat=0
    endif
-   if(ios /= 0)then
+   if(iostat /= 0)then
       write(stderr,'(*(a,1x))')'*filewrite* error:',file,trim(message)
-      ierr=ios
+      ierr=iostat
    else
       do i=1,size(filedata)                                                    ! write file
-         write(lun,'(a)',iostat=ios,iomsg=message)trim(filedata(i))
-         if(ios /= 0)then
+         write(lun,'(a)',iostat=iostat,iomsg=message)trim(filedata(i))
+         if(iostat /= 0)then
             write(stderr,'(*(a,1x))')'*filewrite* error:',file,trim(message)
-            ierr=ios
+            ierr=iostat
             exit
          endif
       enddo
    endif
-   close(unit=lun,iostat=ios,iomsg=message)                                 ! close file
-   if(ios /= 0)then
+   close(unit=lun,iostat=iostat,iomsg=message)                                 ! close file
+   if(iostat /= 0)then
       write(stderr,'(*(a,1x))')'*filewrite* error:',trim(message)
-      ierr=ios
+      ierr=iostat
    endif
 end function filewrite
 !===================================================================================================================================
@@ -58390,12 +58563,12 @@ end function filewrite
 !!
 !!##SYNOPSIS
 !!
-!!    function filedelete(lun) result(ios)
+!!    function filedelete(lun) result(iostat)
 !!
 !!     integer,intent(in)          :: lun
 !!       or
 !!     character(len=*),intent(in) :: filename
-!!     integer                     :: ios
+!!     integer                     :: iostat
 !!
 !!##DESCRIPTION
 !!   A convenience command for deleting an OPEN(3f) file that leaves an
@@ -58403,7 +58576,7 @@ end function filewrite
 !!##OPTION
 !!   LUN  unit number of open file to delete or filename.
 !!##RETURNS
-!!   IOS  status returned by CLOSE().
+!!   IOSTAT  status returned by CLOSE().
 !!##EXAMPLES
 !!
 !!  Sample program:
@@ -58412,9 +58585,9 @@ end function filewrite
 !!     use M_io, only : filedelete, fileopen
 !!     implicit none
 !!     integer :: lun
-!!     integer :: ios
+!!     integer :: iostat
 !!        lun=fileopen('<input.txt')
-!!        ios=filedelete(lun)
+!!        iostat=filedelete(lun)
 !!     end program demo_filedelete
 !!##AUTHOR
 !!    John S. Urban
@@ -58787,7 +58960,7 @@ end subroutine splitpath
 !!    LINE    line read
 !!    LUN     optional LUN (Fortran logical I/O unit) number. Defaults
 !!            to stdin.
-!!    IOSTAT  status returned by READ(IOSTAT=IOS). If not zero, an error
+!!    IOSTAT  status returned by READ(IOSTAT=IOSTAT). If not zero, an error
 !!            occurred or an end-of-file or end-of-record was encountered.
 !!            This is the same value as returned by the function. See the
 !!            example program for a usage case.
@@ -58872,11 +59045,11 @@ end function getline
 !!     (LICENSE:PD)
 !!
 !!##SYNTAX
-!!   function read_line(line,lun,ios) result(ier)
+!!   function read_line(line,lun,iostat) result(ier)
 !!
 !!    character(len=:),allocatable,intent(out) :: line
 !!    integer,intent(in),optional              :: lun
-!!    integer,optional                         :: ios
+!!    integer,optional                         :: iostat
 !!    integer                                  :: ier
 !!
 !!##DESCRIPTION
@@ -58902,15 +59075,15 @@ end function getline
 !!    with each buffer read.
 !!
 !!##OPTIONS
-!!    LINE   the line read from the file.
-!!    LUN    The LUN (logical unit) to read from. Defaults to stdin.
-!!    IOS    status returned by READ(IOSTAT=IOS). If not zero, an error
-!!           occurred or an end-of-file or end-of-record was encountered.
-!!           This is the same value as returned by the function. See the
-!!           example program for a usage case.
+!!    LINE    The line read from the file.
+!!    LUN     The LUN (logical unit) to read from. Defaults to stdin.
+!!    IOSTAT  status returned by READ(IOSTAT=IOSTAT). If not zero, an error
+!!            occurred or an end-of-file or end-of-record was encountered.
+!!            This is the same value as returned by the function. See the
+!!            example program for a usage case.
 !!##RETURNS
-!!    IER    status returned by READ(IOSTAT=IER). If not zero, an error
-!!           occurred or an end-of-file or end-of-record was encountered.
+!!    IER     status returned by READ(IOSTAT=IER). If not zero, an error
+!!            occurred or an end-of-file or end-of-record was encountered.
 !!
 !!##EXAMPLES
 !!
@@ -58928,7 +59101,7 @@ end function getline
 !!     integer                          :: stat
 !!     integer                          :: icount=0
 !!        open(unit=stdin,pad='yes')
-!!        INFINITE: do while (read_line(line,ios=stat) == 0)
+!!        INFINITE: do while (read_line(line,iostat=stat) == 0)
 !!           icount=icount
 !!           write (*, '(*(g0))') icount,' [',line,']'
 !!        enddo INFINITE
@@ -58942,14 +59115,14 @@ end function getline
 !!    John S. Urban
 !!##LICENSE
 !!    Public Domain
-function read_line(line,lun,ios) result(ier)
+function read_line(line,lun,iostat) result(ier)
 implicit none
 
 ! ident_12="@(#) M_io read_line(3f) read a line from specified LUN into allocatable string up to line length limit"
 
 character(len=:),allocatable,intent(out) :: line
 integer,intent(in),optional              :: lun
-integer,optional                         :: ios
+integer,optional                         :: iostat
 integer                                  :: ier
 
 integer,parameter                        :: buflen=1024
@@ -58994,8 +59167,8 @@ integer                                  :: lun_local
    call notabs(line_local,line,last)                        ! expand tabs, trim carriage returns, remove unprintable characters
    line=noesc(line)
    line=trim(line(:last))                                   ! trim line
-   if(present(ios))then
-      ios=ier
+   if(present(iostat))then
+      iostat=ier
    endif
 end function read_line
 !===================================================================================================================================
@@ -59171,7 +59344,7 @@ integer                      :: prompt_len
 integer                      :: igot
 integer                      :: ierr
 integer                      :: icount
-integer                      :: ios
+integer                      :: iostat
 character(:),allocatable     :: response
 character(len=256)           :: iomsg
    out=.false.
@@ -59197,8 +59370,8 @@ character(len=256)           :: iomsg
          case('n','N')
             out=.false.
          case default
-            read(response,*,iostat=ios,iomsg=iomsg)out
-            if(ios /= 0)then
+            read(response,*,iostat=iostat,iomsg=iomsg)out
+            if(iostat /= 0)then
                write(*,*)trim(iomsg)
                cycle
             endif
@@ -59375,20 +59548,20 @@ function getname() result(name)
 implicit none
 character(len=:),allocatable :: arg0
 integer                      :: arg0_length
-integer                      :: ios
+integer                      :: iostat
 character(len=4096)          :: long_name
 character(len=:),allocatable :: name
    arg0_length=0
    name=''
    long_name=''
-   call get_command_argument(0,length=arg0_length,status=ios)
-   if(ios == 0)then
+   call get_command_argument(0,length=arg0_length,status=iostat)
+   if(iostat == 0)then
       if(allocated(arg0))deallocate(arg0)
       allocate(character(len=arg0_length) :: arg0)
-      call get_command_argument(0,arg0,status=ios)
-      if(ios == 0)then
-         inquire(file=arg0,iostat=ios,name=long_name)
-         if(ios == 0)then
+      call get_command_argument(0,arg0,status=iostat)
+      if(iostat == 0)then
+         inquire(file=arg0,iostat=iostat,name=long_name)
+         if(iostat == 0)then
             name=trim(long_name)
          else
             name=arg0
@@ -59944,16 +60117,16 @@ end function is_hidden_file
 !!     (LICENSE:PD)
 !!
 !!##SYNTAX
-!!    subroutine get_next_char(fd,c,ios)
+!!    subroutine get_next_char(fd,c,iostat)
 !!
 !!     integer,intent(in)    :: fd
 !!     character,intent(out) :: c
-!!     integer,intent(out)   :: ios
+!!     integer,intent(out)   :: iostat
 !!
 !!
 !!##DESCRIPTION
 !!    This reads a file opened with stream access one character at a
-!!    time, much like ""read(fd,iostat=ios) c" but with buffering, which
+!!    time, much like ""read(fd,iostat=iostat) c" but with buffering, which
 !!    I have found to be up to sixty times faster than such a plain read,
 !!    although this varies depending on how or if the programming environment
 !!    implements I/O buffering itself.
@@ -59963,10 +60136,10 @@ end function is_hidden_file
 !!    LUN could easily resolve this.
 !!
 !!##OPTIONS
-!!    FD    A Fortran unit number of a file opened for stream access
-!!    C     The next returned character if IOS=0
-!!    IOS   The error status returned by the last read. It is zero (0) if
-!!          no error occurred
+!!    FD      A Fortran unit number of a file opened for stream access
+!!    C       The next returned character if IOSTAT=0
+!!    IOSTAT  The error status returned by the last read. It is zero (0) if
+!!            no error occurred
 !!
 !!##EXAMPLES
 !!
@@ -59979,12 +60152,12 @@ end function is_hidden_file
 !!    character(len=4096) :: filename ! filename to read
 !!    character(len=256)  :: message  ! returned error messages
 !!    integer             :: fd       ! file descriptor for input file
-!!    integer             :: ios,ios1 ! hold I/O error flag
+!!    integer             :: iostat,iostat1 ! hold I/O error flag
 !!    character           :: c1       ! current character read
 !!       filename='test.in'
 !!       open(unit=fd,file=trim(filename),access='stream',status='old',&
-!!       & iostat=ios,action='read',form='unformatted',iomsg=message)
-!!       if(ios /= 0)then
+!!       & iostat=iostat,action='read',form='unformatted',iomsg=message)
+!!       if(iostat /= 0)then
 !!          write(*,*)&
 !!          '*demo_get_next_char* ERROR: could not open '//&
 !!          trim(filename)
@@ -59995,11 +60168,11 @@ end function is_hidden_file
 !!       ! loop through read of file one character at a time
 !!       ONE_CHAR_AT_A_TIME: do
 !!          ! get next character from buffered read from file
-!!          call get_next_char(fd,c1,ios1)
-!!          if(ios1 == iostat_end)then
+!!          call get_next_char(fd,c1,iostat1)
+!!          if(iostat1 == iostat_end)then
 !!             ! reached end of file so stop
 !!             stop
-!!          elseif(ios1 /= 0 )then
+!!          elseif(iostat1 /= 0 )then
 !!             ! error on file read
 !!             write(*,*)&
 !!          '*demo_get_next_char* ERROR: before end of '//&
@@ -60015,32 +60188,32 @@ end function is_hidden_file
 !!    John S. Urban
 !!##LICENSE
 !!    Public Domain
-subroutine get_next_char(fd,c,ios)
-! replace "read(fd,iostat=ios) c" because gfortran on CygWin sixty times slower with plain read (no system buffering?)
+subroutine get_next_char(fd,c,iostat)
+! replace "read(fd,iostat=iostat) c" because gfortran on CygWin sixty times slower with plain read (no system buffering?)
 ! quick buffering read
 implicit none
 integer,intent(in)          :: fd
 character,intent(out)       :: c
-integer,intent(out)         :: ios
+integer,intent(out)         :: iostat
 integer,parameter           :: bufsize=1048576
 character(len=1),save       :: buff(bufsize)
 integer,save                :: point=0
 integer,save                :: filepoint=1
 integer,save                :: sz=bufsize
 
-ios=0
+iostat=0
 
 do
 select case(point)
 case(0)                                            ! read a buffer
-   read(fd,iostat=ios,pos=filepoint) buff(1:sz)
-   if(is_iostat_end(ios))then                      ! this is the last buffer
+   read(fd,iostat=iostat,pos=filepoint) buff(1:sz)
+   if(is_iostat_end(iostat))then                      ! this is the last buffer
       if(sz /= 1)then                              ! try again with a smaller buffer
          sz=sz/2
          sz=max(1,sz)
          cycle
       endif
-   elseif(ios == 0)then                            ! no error occurred so successfully read a buffer
+   elseif(iostat == 0)then                            ! no error occurred so successfully read a buffer
       c=buff(1)
       filepoint=filepoint+sz
       point=sz-1
@@ -60050,10 +60223,10 @@ case(1:)                                           ! getting a character from a 
    c=buff(sz-point)
 case default
    write(*,*)'*get_next_char* internal error '
-   read(fd,iostat=ios) c
+   read(fd,iostat=iostat) c
 end select
-! assume if IOS is not zero, not called again until new file is started
-   if(ios /= 0)then
+! assume if iostat is not zero, not called again until new file is started
+   if(iostat /= 0)then
       filepoint=1
       point=0
       sz=bufsize
@@ -60248,6 +60421,409 @@ integer(kind=c_int) :: ich
    endif
    getchar=ich
 end function getchar
+!===================================================================================================================================
+!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
+!===================================================================================================================================
+!>
+!!##NAME
+!!    expand_env(3f) - [M_io:QUERY] implements basic shell-style variable expansion
+!!    (LICENSE:PD)
+!!
+!!##SYNOPSIS
+!!
+!!    function expand_env(in) result(out)
+!!
+!!     character(len=1),intent(in)  :: in
+!!     character(len=:),allocatable :: out
+!!
+!!##DESCRIPTION
+!!
+!! expand_env(3f) implements basic shell-style variable expansion for
+!! environment variables and some pre-defined names.  That is, it scans for
+!! '$' and replaces '$VAR' or '${VAR}' with values from environment variables
+!! or pre-defined substitutions.
+!!
+!! Given a string containing "$VAR" and "${VAR}" strings it replaces it
+!! with the value of the environment variable "VAR".  If the environment
+!! variable name returns a null string or the variable is not defined,
+!! the following predefined names will be expanded:
+!!
+!!  o FILE:  same as value returned by GET_COMMAND_ARGUMENT(0,string)
+!!  o 0,1,2,....: same as value returned by GET_COMMAND_ARGUMENT(N,string)
+!!  o *: all command line arguments from 1 to N joined with a space separator
+!!
+!!  o COMPILER: same as value returned by COMPILER_VERSION() intrinsic
+!!  o COMPILER_OPTIONS: same as value returned by COMPILER__OPTIONS() intrinsic
+!!
+!!  o DATE: returns a string of the form CCYY-MM-DD
+!!  o TIME: returns a string of the form HH:MM:SS
+!!  o ZONE: returns a string of the form (+-)HHMM, representing the
+!!          difference with respect to Coordinated Universal Time (UTC)
+!!  o TIMEZONE:  CCYY-MM-DDTHH:MM:SS
+!!
+!!##OPTIONS
+!!    A string containing names of the syntax $VAR or ${VAR} in addition to
+!!    plain text not to be expanded.
+!!
+!!##RETURNS
+!!    A string where $VAR and ${VAR} are replaced with the value of the
+!!    environment variable. If the returned value is null several predefined
+!!    variable names will be expanded per the table above.
+!!
+!!##EXAMPLES
+!!
+!!    Sample program
+!!
+!!     program demo_expand_env
+!!     use M_io, only : expand_env
+!!     implicit none
+!!     integer                       :: i
+!!     character(len=:), allocatable :: expanded
+!!     character(len=*), parameter   :: tests(*) = [ character(len=80) :: &
+!!      "-------------- Testing Pure Fortran Word Expansion --------------",&
+!!      " scratch space is $TMP for $USER with home directory  ${HOME}",    &
+!!      " DATE is $DATE TIME is 22:29:02 ZONE is $ZONE TIMESTAMP $TIMESTAMP",&
+!!      " FILE is $FILE ARGS: 0: $0 1: $1 2: $2 3: $3",                     &
+!!      " COMPILER is $COMPILER COMPILER_OPTIONS are ${COMPILER_OPTIONS}",  &
+!!      " ${0} versus M_io.FF  $0 versus $FILE",                            &
+!!      " All arguments is ${0} ${*}",                                      &
+!!      " unknown $UNKNOWN incorrect ${ A B C} but syntax OK",              &
+!!      " Bad $  ${  and stuff $UNKNOWN ${ A B C}",                         &
+!!      ""]
+!!
+!!        do i = 1,size(tests)
+!!           expanded=expand_env(tests(i))
+!!           print '(A)', "Input:  "//trim(tests(i))
+!!           print '(A)', "Result: "//expanded
+!!           print '(A)', ""
+!!        enddo
+!!
+!!     end program demo_expand_env
+!!
+!!##SEE ALSO
+!!    wordexp(3c) and POSIX shell string expansion
+!!##AUTHOR
+!!    John S. Urban
+!!##LICENSE
+!!    Public Domain
+function expand_env(input_str) result(output_str)
+!
+! implements basic shell-style variable expansion ($VAR) for environment variables and some pre-defined names
+! That is, it scans for '$' and replaces '$VAR' or '${VAR}' with values from environment variables or pre-defined substitutions
+!
+use,intrinsic :: iso_fortran_env, only : compiler_version, compiler_options
+character(len=*), intent(in)  :: input_str
+character(len=:), allocatable :: in
+character(len=:), allocatable :: output_str
+integer                       :: i, j, k
+integer                       :: iarg
+integer                       :: input_len
+integer                       :: var_start, var_end
+character(len=:), allocatable :: var_name, var_val, temp
+character,parameter           :: &
+& int*(*)  = '1234567890',                 &
+& low*(*)  = 'abcdefghijklmnopqrstuvwxyz', &
+& upp*(*)  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', &
+& punc*(*) = "!""#$%&’()*+,‐./:;<=>?@[\]ˆ_‘{|}˜"
+
+output_str = ""
+input_len = len(input_str)
+in = input_str//'  '
+i = 1
+var_name = ''
+var_val = ''
+temp = ''
+
+do while (i <= input_len)
+   if ( in(i:i) == '$' ) then
+      if ( i >= input_len )exit ! syntax error with line ending in $
+      var_start = i + 1
+         ! Handle bracketed syntax ${VAR}
+      if (in(var_start:var_start) == '{') then
+         var_start = var_start + 1
+         var_end = var_start + 1
+         do while (var_end <= input_len )
+            if (in(var_end:var_end) == '}') exit
+            var_end = var_end + 1
+         enddo
+         var_name = in(var_start:var_end-1)
+         i = var_end + 1
+      else
+            ! Handle unbracketed syntax $VAR (stops if not [A-Za-z0-9_]
+         var_end = var_start
+         do while (var_end <= input_len)
+            if (index(int//low//upp//'_',in(var_end:var_end)).eq.0)exit
+            var_end = var_end + 1
+         enddo
+         var_name = in(var_start:var_end-1)
+         i = var_end
+      endif
+         ! Fetch the environment variable value natively in Fortran
+      if(var_name.ne.'')then
+         var_val = get_env(var_name)
+      else
+         var_val = ''
+      endif
+      if (var_val=='') then
+         select case (var_name)
+         case ('DATE')
+            var_val = repeat(' ',8)
+            call date_and_time(date=var_val)
+            var_val = var_val(1:4)//'-'//var_val(5:6)//'-'//var_val(7:8)
+         case ('TIME')
+            var_val = repeat(' ',10)
+            call date_and_time(time=var_val)
+            var_val = var_val(1:2)//':'//var_val(3:4)//':'//var_val(5:6)
+         case ('ZONE')
+            var_val = repeat(' ',5)
+            call date_and_time(zone=var_val)
+         case ('TIMESTAMP')
+            var_val = repeat(' ',8)
+            call date_and_time(date=var_val)
+            temp = var_val(1:4)//'-'//var_val(5:6)//'-'//var_val(7:8)
+            var_val = repeat(' ',10)
+            call date_and_time(time=var_val)
+            temp = temp//'T'//var_val(1:2)//':'//var_val(3:4)//':'//var_val(5:6)
+            var_val = repeat(' ',5)
+            call date_and_time(zone=var_val)
+            var_val = temp//var_val
+         case ('FILE')
+            var_val = get_arg(0)
+         case ('COMPILER')
+            var_val = compiler_version()
+         case ('COMPILER_OPTIONS')
+            var_val = compiler_options()
+         case ('*')
+            var_val = ''
+            do j = 1,command_argument_count()
+               var_val = var_val//get_arg(j)//' '
+            enddo
+            var_val = trim(var_val)
+         case default  ! $NNN is command argument
+            if(var_name.eq.'')then ! syntax error
+               var_val=''
+            elseif (verify(trim(var_name), '0123456789') == 0 ) then ! determine if string is a valid integer
+               var_name = var_name//repeat(' ',9)
+               read(var_name,'(i9)')iarg
+               var_val = get_arg(iarg)
+            else  ! variable with blank value, unknown variable, or syntax error
+               var_val = ''
+            endif
+         end select
+      endif
+      output_str = output_str//var_val
+      var_val = ''
+   else
+      ! regular character, not part of variable name
+      output_str = output_str//in(i:i)
+      i = i + 1
+   endif
+enddo
+end function expand_env
+!===================================================================================================================================
+!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
+!===================================================================================================================================
+!>
+!!##NAME
+!!    get_arg(3f) - [M_io:QUERY] implements basic shell-style variable expansion
+!!    (LICENSE:PD)
+!!
+!!##SYNOPSIS
+!!
+!!    function get_arg(n,default,ierr) result(arg)
+!!
+!!      integer,intent(in)           :: n
+!!      integer|real|doubleprecision|character|logical :: default
+!!      integer,intent(out),optional :: ierr
+!!      character(len=:),allocatable :: arg
+!!
+!!##DESCRIPTION
+!!
+!! get_arg(3f) returns the Nth command line argument.
+!!
+!!##OPTIONS
+!!    n        The number of the argument, from 0 to the count of the
+!!             total number of arguments.
+!!    default  The value to return if the argument is not present. The
+!!             type of the value determines the type of the returned
+!!             value. It may be REAL, DOUBLE_PRECISION, INTEGER, CHARACTER,
+!!             or LOGICAL.  The default type returned is CHARACTER.
+!!
+!!##RETURNS
+!!    arg      The value of the Nth command line argument after attempting
+!!             to convert it to the same type as DEFAULT.
+!!
+!!    ierr     zero if no error occurred. Keyword syntax is required.
+!!
+!!##EXAMPLES
+!!
+!!
+!!    Sample program
+!!
+!!     program demo_get_arg
+!!     use M_io, only : get_arg
+!!     implicit none
+!!     integer                       :: i
+!!     character(len=:), allocatable :: expanded
+!!
+!!        print '(A)', 'The program name is '//get_arg(0)
+!!
+!!        do i = 1,command_argument_count()
+!!           expanded=get_arg(i)
+!!           print '(A)', expanded
+!!        enddo
+!!
+!!     end program demo_get_arg
+!!
+!!##SEE ALSO
+!!     get_command_argument(3f), command_argument_count(3f)
+!!
+!!##AUTHOR
+!!    John S. Urban
+!!
+!!##LICENSE
+!!    Public Domain
+function get_arg_character(n,default,force_keywd,ierr) result(arg)
+integer,intent(in)                           :: n
+character(len=*),intent(in),optional         :: default
+type(force_keywd_hack), optional, intent(in) :: force_keywd
+integer,intent(out),optional                 :: ierr
+integer                                      :: argument_length, istat
+character(len=:),allocatable                 :: arg
+   !
+   ! allocate string big enough to hold command line argument
+   !
+   call get_command_argument( number=n, length=argument_length )
+   if (allocated(arg))deallocate( arg )
+   allocate(character(len=argument_length) :: arg )
+   call get_command_argument(n, arg, status=istat )
+   if(arg.eq.'')arg=default
+   if (present(ierr)) ierr = istat
+end function get_arg_character
+
+function get_arg_real(n,DEFAULT,force_keywd,ierr) result(VALUE)
+integer,intent(in)                           :: n
+real,intent(in)                              :: DEFAULT
+type(force_keywd_hack), optional, intent(in) :: force_keywd
+integer,intent(out),optional                 :: ierr
+real                                         :: VALUE
+integer                                      :: iostat
+character(len=255)                           :: iomsg, fmt
+character(len=:),allocatable                 :: string
+   STRING=get_arg_character(n,'')
+   iostat=0
+   iomsg=''
+   if(STRING.eq.'')then
+      VALUE=DEFAULT
+   else
+      write(fmt,'(*(g0))')'(g',max(1,len(string)),'.0)'
+      string=string//' '
+      read(STRING,fmt,iostat=iostat,iomsg=iomsg)value
+      if(iostat.ne.0)then
+         value=-huge(0.0)
+      endif
+   endif
+   if(present(ierr))then
+      ierr=iostat
+   elseif(iostat.ne.0)then
+      write(stderr,'(a)')'<ERROR>*get_env* n=',n,' STRING='//STRING//':'//trim(iomsg)
+   endif
+end function get_arg_real
+
+function get_arg_double(n,DEFAULT,force_keywd,ierr) result(VALUE)
+integer,intent(in)                           :: n
+doubleprecision,intent(in)                   :: DEFAULT
+type(force_keywd_hack), optional, intent(in) :: force_keywd
+integer,intent(out),optional                 :: ierr
+doubleprecision                              :: VALUE
+character(len=:),allocatable                 :: STRING
+integer                                      :: iostat
+character(len=255)                           :: iomsg, fmt
+   STRING=get_arg_character(n,'')
+   iostat=0
+   iomsg=''
+   if(STRING.eq.'')then
+      VALUE=DEFAULT
+   else
+      write(fmt,'(*(g0))')'(g',max(1,len(string)),'.0)'
+      string=string//' '
+      read(STRING,fmt,iostat=iostat,iomsg=iomsg)value
+      if(iostat.ne.0)then
+         value=-huge(0.0d0)
+      endif
+   endif
+   if(present(ierr))then
+      ierr=iostat
+   elseif(iostat.ne.0)then
+      write(stderr,'(a)')'<ERROR>*get_env* n=',n,' STRING='//STRING//':'//trim(iomsg)
+   endif
+end function get_arg_double
+
+function get_arg_integer(n,DEFAULT,force_keywd,ierr) result(VALUE)
+integer,intent(in)                           :: n
+integer,intent(in)                           :: DEFAULT
+type(force_keywd_hack), optional, intent(in) :: force_keywd
+integer,intent(out),optional                 :: ierr
+integer                                      :: VALUE
+character(len=:),allocatable                 :: STRING
+integer                                      :: iostat
+character(len=255)                           :: iomsg, fmt
+   STRING=get_arg_character(n,'')
+   iostat=0
+   iomsg=''
+   if(STRING.eq.'')then
+      VALUE=DEFAULT
+      iostat=0
+   else
+      write(fmt,'(*(g0))')'(i',max(1,len(string)),')'
+      string=string//' '
+      read(STRING,fmt,iostat=iostat,iomsg=iomsg)value
+      if(iostat.ne.0)then
+         value=-huge(0)
+      endif
+   endif
+   if(present(ierr))then
+      ierr=iostat
+   elseif(iostat.ne.0)then
+      write(stderr,'(a)')'<ERROR>*get_env* n=',n,' STRING='//STRING//':'//trim(iomsg)
+   endif
+end function get_arg_integer
+
+function get_arg_logical(n,DEFAULT,force_keywd,ierr) result(VALUE)
+integer,intent(in)                           :: n
+logical,intent(in)                           :: DEFAULT
+type(force_keywd_hack), optional, intent(in) :: force_keywd
+integer,intent(out),optional                 :: ierr
+logical                                      :: VALUE
+character(len=:),allocatable                 :: STRING
+integer                                      :: iostat
+character(len=255)                           :: iomsg, fmt
+character(len=1)                             :: ch
+   STRING=get_arg_character(n,'',ierr=iostat)
+   if(iostat.ne.0)then
+      VALUE=.false.
+   elseif(STRING.eq.'')then
+      VALUE=DEFAULT
+      iostat=0
+   else
+      string=string//'  '
+      ch=string(1:1)
+      if(ch.eq.'.')ch=string(2:2)
+      select case(ch)
+      case('t','T','y','Y')
+         value=.true.
+      case('f','F','n','N')
+         value=.false.
+       case default
+         value=.false.
+      end select
+   endif
+   if(present(ierr))then
+      ierr=iostat
+   elseif(iostat.ne.0)then
+      write(stderr,'(a)')'<ERROR>*get_env* n=',n,' STRING='//STRING//':'//trim(iomsg)
+   endif
+end function get_arg_logical
 !===================================================================================================================================
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
 !===================================================================================================================================
@@ -61791,7 +62367,7 @@ use M_attr,       only : attr, attr_update
 use M_io,         only : filewrite, fileread, get_env
 use M_vendor,     only : system_isatty
 implicit none
-type(regex_pattern)            :: p, start_p, end_p
+type(regex_pattern)            :: p, start_p, end_p, filter_p
 character(len=*),parameter     :: gen='(*(g0:))'
 character(len=:),allocatable   :: help_text(:), version_text(:)
 character(len=256),allocatable :: manual(:),section(:),clone_no_color(:)
@@ -61801,6 +62377,7 @@ character(len=:),allocatable   :: query
 character(len=:),allocatable   :: filename
 character(len=:),allocatable   :: templine
 character(len=:),allocatable   :: last
+character(len=:),allocatable   :: G_filter
 character(len=:),allocatable   :: editor
 character(len=:),allocatable   :: cmd
 real                           :: rm
@@ -61816,6 +62393,7 @@ integer                        :: ierr
 integer                        :: direction
 integer                        :: irestore
 integer                        :: search_end
+logical                        :: at_end
 logical                        :: showblanks
 logical                        :: number
 logical                        :: topic
@@ -61835,6 +62413,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
    ! process command line
    number=.false.
    remember='f'
+   G_filter=''
    cmdmode=.false.
    showblanks=.true.
    iinf=0
@@ -61965,6 +62544,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
       ! display what was found
       ilines=0
       i=1
+      at_end=.false.
       INFINITE: do
          if(regex.ne.'')then
             if(ignorecase)then
@@ -61973,18 +62553,22 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
               templine=trim(clone_no_color(i))//char(10)
             endif
             if(match(templine, p%pat) .eq. YES) then
-               if(number)then
-                    write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
-               else
-                    write(stdout,'(g0)')trim(manual(i))
+               if(.not.at_end)then
+                  if(number)then
+                       write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
+                  else
+                       write(stdout,'(g0)')trim(manual(i))
+                  endif
                endif
                ilines=ilines+1
             endif
          elseif(i.gt.0)then
-            if(number)then
-               write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
-            else
-               write(stdout,'(g0)')trim(manual(i))
+            if(.not.at_end)then
+               if(number)then
+                  write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
+               else
+                  write(stdout,'(g0)')trim(manual(i))
+               endif
             endif
             ilines=ilines+1
          endif
@@ -62179,6 +62763,14 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              endif
                              iinf=0
                              remember='b'
+                  case('&');
+                             G_filter=paws(2:)
+                             call load_manual()
+                             if(color)manual=crayons(manual)
+                             iinf=0
+                             i=min(0,lines)
+                             remember='f'
+                             at_end=.false.
                   case('#'); number=.not.number
                              i=max(0,i-1*lines-1)
                              iinf=0
@@ -62205,12 +62797,14 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              call load_manual()
                              if(color)manual=crayons(manual)
                              iinf=0
+                             at_end=.false.
                              remember='f'
                   case('B'); i=0                       ! developer: toggle showblanks mode
                              showblanks=.not.showblanks
                              call load_manual()
                              if(color)manual=crayons(manual)
                              iinf=0
+                             at_end=.false.
                              remember='f'
                   case('P'); i=i-1                     ! developer: toggle prefix mode
                              i=max(0,i-1*lines+2)
@@ -62218,6 +62812,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              call load_manual()
                              if(color)manual=crayons(manual)
                              iinf=0
+                             at_end=.false.
                              remember='f'
                   case('c','C'); i=i-1                      ! developer: display or set colors
                              i=max(0,i-1*lines+2)
@@ -62225,6 +62820,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              if(adjustl(paws(2:)).eq.'')then ! toggle color mode
                                 color=.not.color
                                 call load_manual()
+                                at_end=.false.
                                 if(color)manual=crayons(manual)
                                 i=0
                                 remember='f'
@@ -62241,6 +62837,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                                    write(stdout,*)'<ERROR>'//trim(iomsg)
                                    write(stdout,*)'<ERROR> INPUT="'//trim(line)
                                 else
+                                   at_end=.false.
                                    call load_manual()
                                    if(color)manual=crayons(manual)
                                    i=0
@@ -62250,6 +62847,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                   case ('H')
                      i=0
                      topics=['help_text']
+                     at_end=.false.
                      call load_manual()
                      if(color)manual=crayons(manual)
                      iinf=0
@@ -62277,6 +62875,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         if(color)manual=crayons(manual)
                         topics=['']
                      else
+                        at_end=.false.
                         call load_manual()
                         if(color)manual=crayons(manual)
                      endif
@@ -62286,6 +62885,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         call cribsheet()
                         if(paws.ne.'')then ! entered value at continue ...
                            topics=[adjustl(paws)]
+                           at_end=.false.
                            call load_manual()
                            if(color)manual=crayons(manual)
                         endif
@@ -62298,6 +62898,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         m=index(paws(:len_trim(paws)),' ')
                         if(m.eq.0)m=2
                         topics=[adjustl(paws(m:))]
+                        at_end=.false.
                         call load_manual()
                         if(color)manual=crayons(manual)
                      endif
@@ -62310,6 +62911,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         call cribsheet()
                         if(paws.ne.'')then ! entered value at continue ...
                            topics=[adjustl(paws)]
+                           at_end=.false.
                            call load_manual()
                            if(color)manual=crayons(manual)
                         endif
@@ -62325,6 +62927,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
          endif
       i=i+1
       if(i.gt.size(manual))then
+         at_end=.true.
          if(lines.gt.0)then
             i=size(manual)
             iinf=iinf+1  ! too many times, assume need to exit
@@ -62332,6 +62935,8 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
          else
             exit INFINITE
          endif
+      else
+         at_end=.false.
       endif
 
       enddo INFINITE
@@ -62367,7 +62972,7 @@ subroutine cribsheet()
    if(paws(1:1).eq.'X')then
    write(stdout,'(a)')[character(len=80) :: &
    & ' +------------+-----+----------------------+------+---------------------------+ ', &
-   & ' |DEVELOPER:  | C   | toggle color mode    | Cstr | change colors             | ', &
+   & ' |DEVELOPER:  | &RE | only retain matching | Cstr | change colors             | ', &
    & ' |            | C?  | show current colors  | X    | show developer help       | ', &
    & ' |            | H   | command help         | L    | load file                 | ', &
    & ' |            | V   | version information  | B    | toggle showblanks         | ', &
@@ -62382,6 +62987,7 @@ end subroutine cribsheet
 subroutine load_manual()
 ! use topics list to load the manual variable
 integer :: i
+integer :: ikeep
    manual=[character(len=0) ::]
    if(size(topics).eq.1)then
       if(topics(1).eq.'')then
@@ -62409,6 +63015,25 @@ integer :: i
       endif
       clone_no_color=manual
    enddo
+
+   if(G_filter.ne.'')then
+      if (getpat(merge(lower(G_filter),G_filter,ignorecase), filter_p%pat) .eq. ERR) then
+         stop '*fman* Illegal regex pattern specified for G_filter.'
+      endif
+      ikeep=0
+      do i=1,size(manual) ! only keep lines that match
+         if(match(trim(manual(i))//char(10), filter_p%pat) .eq. YES) then
+            ikeep=ikeep+1
+            manual(ikeep)=manual(i)
+         endif
+      enddo
+      if(ikeep.eq.0)then
+        ikeep=1
+        manual=['<WARNING>NO MATCH FOR '//G_filter//'. Enter "&" to clear filter']
+      endif
+      manual=manual(1:ikeep)
+   endif
+
 end subroutine load_manual
 
 subroutine shorttopics()

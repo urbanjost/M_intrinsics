@@ -16,12 +16,16 @@
 ```
 ### **Characteristics**
 
- - **a** my be _integer_, _real_, _complex_, or a BOZ-literal-constant
+ - **a** may be _integer_, _real_, _complex_, or a BOZ-literal-constant
  - the result is a doubleprecision _real_.
 
 ### **Description**
 
 **dble**(3) Converts **a** to double precision _real_ type.
+It is equivalent to 
+
+    integer,parameter :: dp=kind(0.0d0)
+    real(a,kind=dp)
 
 ### **Options**
 

@@ -1321,49 +1321,65 @@ Fortran 95
 Sample program:
 
 ```fortran
-program demo_allocated
-use,intrinsic :: iso_fortran_env, only : dp=>real64,sp=>real32
-implicit none
-real(kind=sp), allocatable :: x(:)
-character(len=256) :: message
-integer :: istat
-  ! basics
-   if( allocated(x)) then
-       write(*,*)'do things if allocated'
-   else
-       write(*,*)'do things if not allocated'
-   endif
+   program demo_allocated
+   use,intrinsic :: iso_fortran_env, only : dp=>real64,sp=>real32
+   implicit none
+   real(kind=sp), allocatable :: x(:)
+   character(len=256) :: message
+   integer :: istat
 
-   ! if already allocated, deallocate
-   if ( allocated(x) ) deallocate(x,STAT=istat, ERRMSG=message )
-   if(istat.ne.0)then
-      write(*,*)trim(message)
-      stop
-   endif
+     ! basics
+      if( allocated(x)) then
+          write(*,*)'already allocated ????'
+          write(*,*)'SIZE(X)=',size(x)
+      else
+          write(*,*)'not allocated so allocate it'
+          allocate(x(10))
+      endif
 
-   ! only if not allocated, allocate
-   if ( .not. allocated(x) ) allocate(x(20))
+      ! how to test if already allocated, and deallocate if allocated
+      if ( allocated(x) ) then
+         write(*,*)'<warning> already allocated!'
+         deallocate(x,STAT=istat, ERRMSG=message )
+         if(istat.ne.0)then
+            write(*,*)trim(message)
+            stop
+         endif
+      endif
 
-  ! allocation and intent(out)
-   call intentout(x)
-   write(*,*)'note it is deallocated!',allocated(x)
+      ! only if not allocated, allocate
+      if ( .not. allocated(x) ) allocate(x(20))
+      write(*,*)'size of x() is now 10 or 20? It is ',size(x)
 
-   contains
+     ! a little surprise is that there is no call to deallocate
+     ! in the INTENTOUT(3) procedure but X will be deallocated
+     ! after this call!
+      call intentout(x)
+      write(*,*)merge('x is allocated  ','x is deallocated',allocated(x))
 
-   subroutine intentout(arr)
-   ! note that if arr has intent(out) and is allocatable,
-   ! arr is deallocated on entry
-   real(kind=sp),intent(out),allocatable :: arr(:)
-       write(*,*)'note it was allocated in calling program',allocated(arr)
-   end subroutine intentout
+      contains
 
-end program demo_allocated
+      subroutine intentout(arr)
+      ! note that if arr has intent(out) and is allocatable,
+      ! arr is deallocated on entry
+      real(kind=sp),intent(out),allocatable :: arr(:)
+          write(*,'(a)') &
+          'note ARR might be allocated in calling program but because', &
+          'of intent(out) it will be deallocated on entry to this', &
+          'procedure automatically'
+      end subroutine intentout
+
+   end program demo_allocated
 ```
 Results:
 ```text
- >  do things if not allocated
- >  note it was allocated in calling program F
- >  note it is deallocated! F
+ > not allocated so allocate it
+ > <warning> already allocated!
+ > size of x() is now 10 or 20? It is 20
+ > note ARR might be allocated in calling program but because
+ > of intent(out) it will be deallocated on entry to this
+ > procedure automatically
+
 ```
 ### **Standard**
 
@@ -8799,12 +8815,16 @@ date and time conversion, formatting and computation
 ```
 ### **Characteristics**
 
- - **a** my be _integer_, _real_, _complex_, or a BOZ-literal-constant
+ - **a** may be _integer_, _real_, _complex_, or a BOZ-literal-constant
  - the result is a doubleprecision _real_.
 
 ### **Description**
 
 **dble**(3) Converts **a** to double precision _real_ type.
+It is equivalent to
+
+    integer,parameter :: dp=kind(0.0d0)
+    real(a,kind=dp)
 
 ### **Options**
 
@@ -10386,8 +10406,40 @@ in radians such that (see _Euler's formula_):
 ```fortran
     exp((re,im)) = exp(re) * cmplx(cos(im),sin(im),kind=kind(cx))
 ```
-Since **exp**(3) is the inverse function of **log**(3) the maximum valid magnitude
-of the _real_ component of **x** is **log(huge(x))**.
+When the real component is zero (0.0) this reduces to the returned
+value containing sine and the cosine of the imaginary component of the
+input. This is relevant as it is a
+common situation in conversion between Polar and Cartesian coordinates,
+signal processing, Fourier analysis,
+and the computation of Jacobi and Givens rotations in linear algebra to
+require both the sine and cosine of a value. It is so common that
+languages other than Fortran frequently
+supply a sincos() function that returns both values. The equivalent
+to a sincos() function in Fortran could thus be
+```fortran
+    complex :: cv
+    cv=exp(cmplx(0.0,EXPRESSION))
+    mycos=cv%re
+    mysin=cv%im
+    ! or equivalently
+    mycos=real(cv,kind=kind(cv))
+    mysin=imag(cv)
+```
+Like a "sincos()" function this computes both values with a single
+call. As demonstrated, the complex value returned contains the cos()
+in the real part and the sin() in the imaginary part. But modern
+compilers typically optimize an adjacent sin() and cos() call with
+the same argument into a call to an equivalent of sincos() and exp()
+solves a lot more than just the special case of an angle of zero (0) so
+this is potentially slower than the explicit separate calls (ie. exp()
+will likely execute conditional code that will be evalulated because
+the angle can be non-zero). On the other hand the EXP() expression vectorized
+on at least one compiler and outperforms the seperate calls by a factor of
+ten in another case so if your program spends a significant amount of time
+calculating such values it is worthwhile testing this usage.
+
+Since **exp**(3) is the inverse function of **log**(3) the maximum valid
+magnitude of the _real_ component of **x** is **log(huge(x))**.
 
 **exp** being elemental, when X is an array (real or complex), the
 function is applied element-wise, returning an array of the same shape.
@@ -10395,7 +10447,7 @@ function is applied element-wise, returning an array of the same shape.
     Numerical Considerations
 
      For very large real X, the result may overflow to infinity in
-     finite-precision arithmetic. For very small (negative) real X ,
+     finite-precision arithmetic. For very small (negative) real X
      the result approaches zero. Complex inputs with large imaginary
      parts may produce results with significant numerical errors due
      to the trigonometric functions involved.
@@ -10496,7 +10548,6 @@ FORTRAN 77
 - Wikipedia:[Euler's formula](https://en.wikipedia.org/wiki/Euler%27s_formula)
 
  _Fortran intrinsic descriptions (license: MIT) \@urbanjost_
-
 
 ## exponent
 
@@ -12307,7 +12358,7 @@ Sample program:
             ifirst = answer
             answer = irest
          enddo
-         answer= iabs(answer)
+         answer= abs(answer)
       endif
    end function gcd
    integer function gcd_vector(m)
@@ -12318,7 +12369,7 @@ Sample program:
       if(vsize.gt.0)then
          gcd_vector = m(1)
          TILLONE: do i=1,vsize
-            gcd_vector = gcd(gcd_vector,iabs(m(i)))
+            gcd_vector = gcd(gcd_vector,abs(m(i)))
             if (gcd_vector.eq.1) exit TILLONE
          enddo TILLONE
       else
@@ -17644,7 +17695,6 @@ program demo_min
 implicit none
 integer :: i
 integer :: rectangle(3,4)=reshape([(-6+i,i=0,11)],[3,4])
-character(len=:),allocatable :: answer
 character(len=:),allocatable :: aanswer(:)
     print *, 'basics'
     print *, min(10.0,11.0,30.0,-100.0)
@@ -19242,6 +19292,13 @@ Fortran 2008
   If an input bit is a one, that position is a zero on output. Conversely
   any input bit that is zero is a one on output.
 
+  This is called a bitwise Boolean inversion of integers. That is, NOT(3f)
+  flips all the bits of its integer argument (changing 0s to 1s and 1s
+  to 0s).
+
+  NOT(3) alongside other bitwise functions like IAND(3), IOR(3), or
+  ISHFT(3) allows for complex bit manipulation.
+
 ### **Options**
 
 - **i**
@@ -19279,6 +19336,31 @@ integer :: i
    print *, 1234, not(1234)+1
    print *, -1234, not(-1234)+1
    print *, " of course 'x=-x' works just fine and more generally."
+   !
+   call bitmask_example()
+contains
+
+subroutine bitmask_example() ! Creating a Bitmask with NOT() and IAND()
+
+! A real-world use case for NOT() is combining it  with IAND() (bitwise
+! AND) to clear specific bits in a bitmask. In modern Fortran there
+! procedures like IBCLR(3f) to do such operations.
+
+integer :: flags, mask, cleared_flags
+
+   ! Binary: 00001111 (in decimal: 15)
+   flags = 15
+
+   ! We want to clear the 3rd bit (binary: 00000100, decimal: 4)
+   mask = 4
+
+   ! NOT(mask) turns 00000100 into 11111011
+   ! IAND then preserves everything EXCEPT the 3rd bit
+   cleared_flags = IAND(flags, NOT(mask))
+
+   print *, "Resulting value: ", cleared_flags ! Outputs: 11 (binary: 00001011)
+end subroutine bitmask_example
+
 end program demo_not
 ```
 Results:
@@ -19292,6 +19374,7 @@ Results:
   >        1234       -1234
   >       -1234        1234
   >  of course 'x=-x' works just fine and more generally.
+  >  Resulting value: 11
 ```
 ### **Standard**
 
@@ -21007,7 +21090,7 @@ Sample program:
 program demo_random_seed
    implicit none
    integer, allocatable :: seed(:),initial_seed(:)
-   integer :: i,j,n
+   integer :: i,n
    real :: x(3)
    call random_seed() ! set random seed if f2023
 
@@ -22017,7 +22100,7 @@ numbers near **x**.
 
   The return value is of the same type and kind as **x**. The value
   returned is equal to
-  **abs(fraction(x)) \* float(radix(x))\*\*digits(x)**.
+  **abs(fraction(x)) \* real(radix(x))\*\*digits(x)**.
 
 ### **Examples**
 
@@ -22032,25 +22115,25 @@ character(len=*),parameter :: gen='(*(g0))', nl=new_line('A')
 real(kind=sgl) :: x
    x=-3.0_sgl
    print gen, &
-   'rrspacing(',x,'_sgl)=', rrspacing(x),                       nl, &
-   'rrspacing(x)=abs(fraction(x))*float(radix(x))**digits(x)',  nl, &
-   'so this should be the same as rrspacing():',                nl, &
-   abs( fraction(x) ) * float( radix(x) )**digits(x),           nl, &
-   'RRSPACING (-3.0) has the value 0.75x2**24 for reals',       nl, &
-   'on current typical platforms. For reference:',              nl, &
-   '   0.75*2**24=', 0.75*2**24,                                nl, &
-   'sign should not matter, so',rrspacing(x)==rrspacing(-x),    nl, &
-   'note the kind of the value is significant',                 nl, &
-   rrspacing(-3.0_dbl),                                         nl, &
-   'for common platforms rrspacing(487923.3d0)=>',              nl, &
-   '   8.382458680573952E+015',                                 nl, &
-   rrspacing(487923.3d0),                                       nl, &
+   'rrspacing(',x,'_sgl)=', rrspacing(x),                      nl, &
+   'rrspacing(x)=abs(fraction(x))*real(radix(x))**digits(x)',  nl, &
+   'so this should be the same as rrspacing():',               nl, &
+   abs( fraction(x) ) * real( radix(x) )**digits(x),           nl, &
+   'RRSPACING (-3.0) has the value 0.75x2**24 for reals',      nl, &
+   'on current typical platforms. For reference:',             nl, &
+   '   0.75*2**24=', 0.75*2**24,                               nl, &
+   'sign should not matter, so',rrspacing(x)==rrspacing(-x),   nl, &
+   'note the kind of the value is significant',                nl, &
+   rrspacing(-3.0_dbl),                                        nl, &
+   'for common platforms rrspacing(487923.3d0)=>',             nl, &
+   '   8.382458680573952E+015',                                nl, &
+   rrspacing(487923.3d0),                                      nl, &
    ' '
 end program demo_rrspacing
 ```
 ```text
  > rrspacing(-3.00000000_sgl)=12582912.0
- > rrspacing(x)=abs(fraction(x))*float(radix(x))**digits(x)
+ > rrspacing(x)=abs(fraction(x))*real(radix(x))**digits(x)
  > so this should be the same as rrspacing():
  > 12582912.0
  > RRSPACING (-3.0) has the value 0.75x2**24 for reals
@@ -22438,157 +22521,6 @@ of arguments, and search for certain arguments:
   [**repeat**(3)](#repeat), [**trim**(3)](#trim)
 
  _Fortran intrinsic descriptions (license: MIT) \@urbanjost_
-
-## select_case
-
-### **Name**
-   select_case(7f) - [EXECUTION CONTROL] select a block based on the
-   value of an expression (a case)
-
-### **Synopsis**
-The CASE construct selects for execution at most one of its constituent
-blocks. The selection is based on the value of an expression.
-```fortran
-  [ case-construct-name : ] SELECT CASE (case-expr)
-  CASE (value) [case-construct-name]
-     [selected code]
-  CASE ([lower_value]:[upper_value]) [case-construct-name]
-     [selected code]
-  CASE (range_or_value,range_or_value,...) [case-construct-name]
-     [selected code]
-  CASE default
-  END SELECT [ case-construct-name ]
-```
-  The expression may be _integer_,_character_,or _logical_. In particular
-  it cannot be _real_.
-
-  For a given case-construct, there shall be no possible
-  value of the case-expr that matches more
-  than one case-value-range.
-
-  If the select-case-stmt of a case-construct specifies a
-  case-construct-name, the corresponding end-select-stmt shall specify
-  the same case-construct-name.
-
-  If the select-case-stmt of a case-construct does not specify a
-  case-construct-name, the corresponding end-select-stmt shall not
-  specify a case-construct-name.
-
-  If a case-stmt specifies a case-construct-name, the corresponding
-  select-case-stmt shall specify the same case-construct-name.
-
-  No more than one of the selectors of one of the CASE statements shall
-  be DEFAULT.
-
-  - For a given case-construct, each case-value shall be
-    of the same type as case-expr
-  - For character type, the kind type parameters shall be the same
-  - character length differences are allowed.
-  - A case-value-range using a colon shall not be used if case-expr is
-    of type logical.
-
-### **Description**
-
-   The execution of the SELECT CASE statement causes the case expression
-   to be evaluated. The resulting value is called the case index. For a
-   case value range list, a match occurs if the case index matches any
-   of the case value ranges in the list. For a case index with a value
-   of c, a match is determined as follows.
-
-     1. If the case value range contains a single value v without a
-        colon, a match occurs for type logical if the expression
-        c .EQV. v is true, and a match occurs for type integer or
-        character if the expression c == v is true.
-     2. If the case value range is of the form low : high, a match
-        occurs if the expression low <= c .AND. c <= high is true.
-     3. If the case value range is of the form low :, a match occurs
-        if the expression low <= c is true.
-     4. If the case value range is of the form : high, a match occurs
-        if the expression c <= high is true.
-     5. If no other selector matches and a DEFAULT selector appears,
-        it matches the case index.
-     6. If no other selector matches and the DEFAULT selector does
-        not appear, there is no match.
-
-   The block following the CASE statement containing the matching
-   selector, if any, is executed. This completes execution of the
-   construct.
-
-   It is permissible to branch to an end-select-stmt only from within
-   its CASE construct.
-
-### **Examples**
-
-An integer signum function:
-```fortran
-integer function signum (n)
-   select case (n)
-   case (:-1)
-      signum = -1  ! if <= -1 set to negative 1
-   case (0)
-      signum = 0
-   case (1:)
-      signum = 1   ! anything >= 1 set to positive 1
-   end select
-end function signum
-```
-A code fragment to check for balanced parentheses:
-```fortran
-       character (80) :: line
-          ...
-       level = 0
-       scan_line: do i = 1, 80
-          check_parens: select case (line (i:i))
-          case ('(')
-             level = level + 1
-          case (')')
-             level = level - 1
-             if (level < 0) then
-                print *, 'unexpected right parenthesis'
-                exit scan_line
-             end if
-          case default
-             ! ignore all other characters
-           end select check_parens
-        end do scan_line
-        if (level > 0) then
-           print *, 'missing right parenthesis'
-        end if
-```
-
-        the following three fragments are equivalent:
-
-```fortran
-        if (silly == 1) then
-           call this
-        else
-           call that
-        end if
-
-        select case (silly == 1)
-        case (.true.)
-           call this
-        case (.false.)
-           call that
-        end select
-
-        select case (silly)
-        case default
-           call that
-        case (1)
-           call this
-        end select
-```
-A code fragment showing several selections of one block:
-
-```fortran
-   select case (n)
-      case (1, 3:5, 8)        ! selects 1, 3, 4, 5, 8
-         call sub()
-      case default
-         call other()
-   end select
-```
 
 ## selected_char_kind
 

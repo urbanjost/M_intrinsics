@@ -91,7 +91,7 @@ result = dble(a)
 <TR valign=top><TD width=3%>
 o
 </TD><TD>
-A my be integer, real, complex, or a BOZ-literal-constant
+A may be integer, real, complex, or a BOZ-literal-constant
 </TD></TR>
 <TR valign=top><TD width=3%>
 o
@@ -106,7 +106,13 @@ the result is a doubleprecision real.
 </A>
 <BLOCKQUOTE>
 <P>
-DBLE(3) Converts A to double precision real type.
+DBLE(3) Converts A to double precision real type. It is equivalent to
+<P>
+<PRE>
+    integer,parameter :: dp=kind(0.0d0)
+    real(a,kind=dp)
+<P>
+</PRE>
 </BLOCKQUOTE>
 <A name=4>
 

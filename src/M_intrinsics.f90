@@ -5,7 +5,6 @@ module M_intrinsics
 implicit none
 private
 public help_intrinsics
-integer,save :: G_section=3
 contains
 !===================================================================================================================================
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()=
@@ -448,7 +447,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  abs(3fortran)', &
+'                              October 31, 2026                  abs(3fortran)', &
 '']
 
 shortname="abs"
@@ -635,7 +634,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                achar(3fortran)', &
+'                              October 31, 2026                achar(3fortran)', &
 '']
 
 shortname="achar"
@@ -729,7 +728,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 acos(3fortran)', &
+'                              October 31, 2026                 acos(3fortran)', &
 '']
 
 shortname="acos"
@@ -815,7 +814,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                acosd(3fortran)', &
+'                              October 31, 2026                acosd(3fortran)', &
 '']
 
 shortname="acosd"
@@ -889,7 +888,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                acosh(3fortran)', &
+'                              October 31, 2026                acosh(3fortran)', &
 '']
 
 shortname="acosh"
@@ -990,7 +989,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               acospi(3fortran)', &
+'                              October 31, 2026               acospi(3fortran)', &
 '']
 
 shortname="acospi"
@@ -1081,7 +1080,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              adjustl(3fortran)', &
+'                              October 31, 2026              adjustl(3fortran)', &
 '']
 
 shortname="adjustl"
@@ -1167,7 +1166,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              adjustr(3fortran)', &
+'                              October 31, 2026              adjustr(3fortran)', &
 '']
 
 shortname="adjustr"
@@ -1289,7 +1288,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                aimag(3fortran)', &
+'                              October 31, 2026                aimag(3fortran)', &
 '']
 
 shortname="aimag"
@@ -1382,7 +1381,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 aint(3fortran)', &
+'                              October 31, 2026                 aint(3fortran)', &
 '']
 
 shortname="aint"
@@ -1495,7 +1494,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  all(3fortran)', &
+'                              October 31, 2026                  all(3fortran)', &
 '']
 
 shortname="all"
@@ -1543,49 +1542,64 @@ textblock=[character(len=256) :: &
 'EXAMPLES', &
 '  Sample program:', &
 '', &
-'      program demo_allocated', &
-'      use,intrinsic :: iso_fortran_env, only : dp=>real64,sp=>real32', &
-'      implicit none', &
-'      real(kind=sp), allocatable :: x(:)', &
-'      character(len=256) :: message', &
-'      integer :: istat', &
-'       ! basics', &
-'        if( allocated(x)) then', &
-'            write(*,*)''do things if allocated''', &
-'        else', &
-'            write(*,*)''do things if not allocated''', &
-'        endif', &
+'        program demo_allocated', &
+'        use,intrinsic :: iso_fortran_env, only : dp=>real64,sp=>real32', &
+'        implicit none', &
+'        real(kind=sp), allocatable :: x(:)', &
+'        character(len=256) :: message', &
+'        integer :: istat', &
 '', &
-'        ! if already allocated, deallocate', &
-'        if ( allocated(x) ) deallocate(x,STAT=istat, ERRMSG=message )', &
-'        if(istat.ne.0)then', &
-'           write(*,*)trim(message)', &
-'           stop', &
-'        endif', &
+'          ! basics', &
+'           if( allocated(x)) then', &
+'               write(*,*)''already allocated ????''', &
+'               write(*,*)''SIZE(X)='',size(x)', &
+'           else', &
+'               write(*,*)''not allocated so allocate it''', &
+'               allocate(x(10))', &
+'           endif', &
 '', &
-'        ! only if not allocated, allocate', &
-'        if ( .not. allocated(x) ) allocate(x(20))', &
+'           ! how to test if already allocated, and deallocate if allocated', &
+'           if ( allocated(x) ) then', &
+'              write(*,*)''<warning> already allocated!''', &
+'              deallocate(x,STAT=istat, ERRMSG=message )', &
+'              if(istat.ne.0)then', &
+'                 write(*,*)trim(message)', &
+'                 stop', &
+'              endif', &
+'           endif', &
 '', &
-'       ! allocation and intent(out)', &
-'        call intentout(x)', &
-'        write(*,*)''note it is deallocated!'',allocated(x)', &
+'           ! only if not allocated, allocate', &
+'           if ( .not. allocated(x) ) allocate(x(20))', &
+'           write(*,*)''size of x() is now 10 or 20? It is '',size(x)', &
 '', &
-'        contains', &
+'          ! a little surprise is that there is no call to deallocate', &
+'          ! in the INTENTOUT(3) procedure but X will be deallocated', &
+'          ! after this call!', &
+'           call intentout(x)', &
+'           write(*,*)merge(''x is allocated  '',''x is deallocated'',allocated(x))', &
 '', &
-'        subroutine intentout(arr)', &
-'        ! note that if arr has intent(out) and is allocatable,', &
-'        ! arr is deallocated on entry', &
-'        real(kind=sp),intent(out),allocatable :: arr(:)', &
-'            write(*,*)''note it was allocated in calling program'',allocated(arr)', &
-'        end subroutine intentout', &
+'           contains', &
 '', &
-'      end program demo_allocated', &
+'           subroutine intentout(arr)', &
+'           ! note that if arr has intent(out) and is allocatable,', &
+'           ! arr is deallocated on entry', &
+'           real(kind=sp),intent(out),allocatable :: arr(:)', &
+'               write(*,''(a)'') &', &
+'               ''note ARR might be allocated in calling program but because'', &', &
+'               ''of intent(out) it will be deallocated on entry to this'', &', &
+'               ''procedure automatically''', &
+'           end subroutine intentout', &
+'', &
+'        end program demo_allocated', &
 '', &
 '  Results:', &
 '', &
-'       >  do things if not allocated', &
-'       >  note it was allocated in calling program F', &
-'       >  note it is deallocated! F', &
+'       > not allocated so allocate it', &
+'       > <warning> already allocated!', &
+'       > size of x() is now 10 or 20? It is 20', &
+'       > note ARR might be allocated in calling program but because', &
+'       > of intent(out) it will be deallocated on entry to this', &
+'       > procedure automatically', &
 '', &
 'STANDARD', &
 '  Fortran 95. allocatable scalar entities were added in Fortran 2003.', &
@@ -1595,7 +1609,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            allocated(3fortran)', &
+'                              October 31, 2026            allocated(3fortran)', &
 '']
 
 shortname="allocated"
@@ -1714,7 +1728,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                anint(3fortran)', &
+'                              October 31, 2026                anint(3fortran)', &
 '']
 
 shortname="anint"
@@ -1873,7 +1887,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  any(3fortran)', &
+'                              October 31, 2026                  any(3fortran)', &
 '']
 
 shortname="any"
@@ -1988,7 +2002,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 asin(3fortran)', &
+'                              October 31, 2026                 asin(3fortran)', &
 '']
 
 shortname="asin"
@@ -2120,7 +2134,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                asind(3fortran)', &
+'                              October 31, 2026                asind(3fortran)', &
 '']
 
 shortname="asind"
@@ -2194,7 +2208,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                asinh(3fortran)', &
+'                              October 31, 2026                asinh(3fortran)', &
 '']
 
 shortname="asinh"
@@ -2319,7 +2333,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               asinpi(3fortran)', &
+'                              October 31, 2026               asinpi(3fortran)', &
 '']
 
 shortname="asinpi"
@@ -2820,7 +2834,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            associate(7fortran)', &
+'                              October 31, 2026            associate(7fortran)', &
 '']
 
 shortname="associate"
@@ -2940,7 +2954,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026           associated(3fortran)', &
+'                              October 31, 2026           associated(3fortran)', &
 '']
 
 shortname="associated"
@@ -3119,7 +3133,7 @@ textblock=[character(len=256) :: &
 '     (https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) Fortran', &
 '     intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                atan2(3fortran)', &
+'                              October 31, 2026                atan2(3fortran)', &
 '']
 
 shortname="atan2"
@@ -3291,7 +3305,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               atan2d(3fortran)', &
+'                              October 31, 2026               atan2d(3fortran)', &
 '']
 
 shortname="atan2d"
@@ -3449,7 +3463,7 @@ textblock=[character(len=256) :: &
 'RESOURCES', &
 '  o  arctan:wikipedia Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              atan2pi(3fortran)', &
+'                              October 31, 2026              atan2pi(3fortran)', &
 '']
 
 shortname="atan2pi"
@@ -3598,7 +3612,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 atan(3fortran)', &
+'                              October 31, 2026                 atan(3fortran)', &
 '']
 
 shortname="atan"
@@ -3685,7 +3699,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                atand(3fortran)', &
+'                              October 31, 2026                atand(3fortran)', &
 '']
 
 shortname="atand"
@@ -3751,7 +3765,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                atanh(3fortran)', &
+'                              October 31, 2026                atanh(3fortran)', &
 '']
 
 shortname="atanh"
@@ -3839,7 +3853,7 @@ textblock=[character(len=256) :: &
 'RESOURCES', &
 '  o  wikipedia: inverse trigonometric functions', &
 '', &
-'                               August 19, 2026               atanpi(3fortran)', &
+'                              October 31, 2026               atanpi(3fortran)', &
 '']
 
 shortname="atanpi"
@@ -3957,7 +3971,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_add(3fortran)', &
+'                              October 31, 2026           atomic_add(3fortran)', &
 '']
 
 shortname="atomic_add"
@@ -4059,7 +4073,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_and(3fortran)', &
+'                              October 31, 2026           atomic_and(3fortran)', &
 '']
 
 shortname="atomic_and"
@@ -4162,7 +4176,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_cas(3fortran)', &
+'                              October 31, 2026           atomic_cas(3fortran)', &
 '']
 
 shortname="atomic_cas"
@@ -4256,7 +4270,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        atomic_define(3fortran)', &
+'                              October 31, 2026        atomic_define(3fortran)', &
 '']
 
 shortname="atomic_define"
@@ -4416,7 +4430,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026     atomic_fetch_add(3fortran)', &
+'                              October 31, 2026     atomic_fetch_add(3fortran)', &
 '']
 
 shortname="atomic_fetch_add"
@@ -4516,7 +4530,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026     atomic_fetch_and(3fortran)', &
+'                              October 31, 2026     atomic_fetch_and(3fortran)', &
 '']
 
 shortname="atomic_fetch_and"
@@ -4613,7 +4627,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026      atomic_fetch_or(3fortran)', &
+'                              October 31, 2026      atomic_fetch_or(3fortran)', &
 '']
 
 shortname="atomic_fetch_or"
@@ -4717,7 +4731,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026     atomic_fetch_xor(3fortran)', &
+'                              October 31, 2026     atomic_fetch_xor(3fortran)', &
 '']
 
 shortname="atomic_fetch_xor"
@@ -4816,7 +4830,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            atomic_or(3fortran)', &
+'                              October 31, 2026            atomic_or(3fortran)', &
 '']
 
 shortname="atomic_or"
@@ -4918,7 +4932,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_ref(3fortran)', &
+'                              October 31, 2026           atomic_ref(3fortran)', &
 '']
 
 shortname="atomic_ref"
@@ -5014,7 +5028,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           atomic_xor(3fortran)', &
+'                              October 31, 2026           atomic_xor(3fortran)', &
 '']
 
 shortname="atomic_xor"
@@ -5143,7 +5157,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            backspace(7fortran)', &
+'                              October 31, 2026            backspace(7fortran)', &
 '']
 
 shortname="backspace"
@@ -5205,7 +5219,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_j0(3fortran)', &
+'                              October 31, 2026            bessel_j0(3fortran)', &
 '']
 
 shortname="bessel_j0"
@@ -5266,7 +5280,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_j1(3fortran)', &
+'                              October 31, 2026            bessel_j1(3fortran)', &
 '']
 
 shortname="bessel_j1"
@@ -5361,7 +5375,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_jn(3fortran)', &
+'                              October 31, 2026            bessel_jn(3fortran)', &
 '']
 
 shortname="bessel_jn"
@@ -5422,7 +5436,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_y0(3fortran)', &
+'                              October 31, 2026            bessel_y0(3fortran)', &
 '']
 
 shortname="bessel_y0"
@@ -5482,7 +5496,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_y1(3fortran)', &
+'                              October 31, 2026            bessel_y1(3fortran)', &
 '']
 
 shortname="bessel_y1"
@@ -5577,7 +5591,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            bessel_yn(3fortran)', &
+'                              October 31, 2026            bessel_yn(3fortran)', &
 '']
 
 shortname="bessel_yn"
@@ -5735,7 +5749,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  bge(3fortran)', &
+'                              October 31, 2026                  bge(3fortran)', &
 '']
 
 shortname="bge"
@@ -5840,7 +5854,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  bgt(3fortran)', &
+'                              October 31, 2026                  bgt(3fortran)', &
 '']
 
 shortname="bgt"
@@ -5926,7 +5940,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             bit_size(3fortran)', &
+'                              October 31, 2026             bit_size(3fortran)', &
 '']
 
 shortname="bit_size"
@@ -6020,7 +6034,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  ble(3fortran)', &
+'                              October 31, 2026                  ble(3fortran)', &
 '']
 
 shortname="ble"
@@ -6144,7 +6158,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                block(7fortran)', &
+'                              October 31, 2026                block(7fortran)', &
 '']
 
 shortname="block"
@@ -6232,7 +6246,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  blt(3fortran)', &
+'                              October 31, 2026                  blt(3fortran)', &
 '']
 
 shortname="blt"
@@ -6363,7 +6377,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                btest(3fortran)', &
+'                              October 31, 2026                btest(3fortran)', &
 '']
 
 shortname="btest"
@@ -6455,7 +6469,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         c_associated(3fortran)', &
+'                              October 31, 2026         c_associated(3fortran)', &
 '']
 
 shortname="c_associated"
@@ -6691,7 +6705,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              ceiling(3fortran)', &
+'                              October 31, 2026              ceiling(3fortran)', &
 '']
 
 shortname="ceiling"
@@ -6760,7 +6774,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          c_f_pointer(3fortran)', &
+'                              October 31, 2026          c_f_pointer(3fortran)', &
 '']
 
 shortname="c_f_pointer"
@@ -6830,7 +6844,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026      c_f_procpointer(3fortran)', &
+'                              October 31, 2026      c_f_procpointer(3fortran)', &
 '']
 
 shortname="c_f_procpointer"
@@ -6898,7 +6912,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             c_funloc(3fortran)', &
+'                              October 31, 2026             c_funloc(3fortran)', &
 '']
 
 shortname="c_funloc"
@@ -7027,7 +7041,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 char(3fortran)', &
+'                              October 31, 2026                 char(3fortran)', &
 '']
 
 shortname="char"
@@ -7082,7 +7096,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                c_loc(3fortran)', &
+'                              October 31, 2026                c_loc(3fortran)', &
 '']
 
 shortname="c_loc"
@@ -7213,7 +7227,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                close(7fortran)', &
+'                              October 31, 2026                close(7fortran)', &
 '']
 
 shortname="close"
@@ -7502,7 +7516,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                cmplx(3fortran)', &
+'                              October 31, 2026                cmplx(3fortran)', &
 '']
 
 shortname="cmplx"
@@ -7564,7 +7578,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         co_broadcast(3fortran)', &
+'                              October 31, 2026         co_broadcast(3fortran)', &
 '']
 
 shortname="co_broadcast"
@@ -7678,7 +7692,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               co_max(3fortran)', &
+'                              October 31, 2026               co_max(3fortran)', &
 '']
 
 shortname="co_max"
@@ -7741,7 +7755,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               co_min(3fortran)', &
+'                              October 31, 2026               co_min(3fortran)', &
 '']
 
 shortname="co_min"
@@ -7929,7 +7943,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 202command_argument_count(3fortran)', &
+'                              October 31, 202command_argument_count(3fortran)', &
 '']
 
 shortname="command_argument_count"
@@ -8058,7 +8072,7 @@ textblock=[character(len=256) :: &
 'SEE ALSO', &
 '  CONTINUATION(5),', &
 '', &
-'                               August 19, 2026              comment(5fortran)', &
+'                              October 31, 2026              comment(5fortran)', &
 '']
 
 shortname="comment"
@@ -8139,7 +8153,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026     compiler_options(3fortran)', &
+'                              October 31, 2026     compiler_options(3fortran)', &
 '']
 
 shortname="compiler_options"
@@ -8276,7 +8290,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026     compiler_version(3fortran)', &
+'                              October 31, 2026     compiler_version(3fortran)', &
 '']
 
 shortname="compiler_version"
@@ -8399,7 +8413,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                conjg(3fortran)', &
+'                              October 31, 2026                conjg(3fortran)', &
 '']
 
 shortname="conjg"
@@ -8780,7 +8794,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026         continuation(5fortran)', &
+'                              October 31, 2026         continuation(5fortran)', &
 '']
 
 shortname="continuation"
@@ -8857,7 +8871,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             continue(7fortran)', &
+'                              October 31, 2026             continue(7fortran)', &
 '']
 
 shortname="continue"
@@ -8956,7 +8970,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            co_reduce(3fortran)', &
+'                              October 31, 2026            co_reduce(3fortran)', &
 '']
 
 shortname="co_reduce"
@@ -9162,7 +9176,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                  cos(3fortran)', &
+'                              October 31, 2026                  cos(3fortran)', &
 '']
 
 shortname="cos"
@@ -9247,7 +9261,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 cosd(3fortran)', &
+'                              October 31, 2026                 cosd(3fortran)', &
 '']
 
 shortname="cosd"
@@ -9314,7 +9328,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 cosh(3fortran)', &
+'                              October 31, 2026                 cosh(3fortran)', &
 '']
 
 shortname="cosh"
@@ -9405,7 +9419,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                cospi(3fortran)', &
+'                              October 31, 2026                cospi(3fortran)', &
 '']
 
 shortname="cospi"
@@ -9476,7 +9490,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               co_sum(3fortran)', &
+'                              October 31, 2026               co_sum(3fortran)', &
 '']
 
 shortname="co_sum"
@@ -9760,7 +9774,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                count(3fortran)', &
+'                              October 31, 2026                count(3fortran)', &
 '']
 
 shortname="count"
@@ -9866,7 +9880,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             cpu_time(3fortran)', &
+'                              October 31, 2026             cpu_time(3fortran)', &
 '']
 
 shortname="cpu_time"
@@ -9997,7 +10011,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               cshift(3fortran)', &
+'                              October 31, 2026               cshift(3fortran)', &
 '']
 
 shortname="cshift"
@@ -10057,7 +10071,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             c_sizeof(3fortran)', &
+'                              October 31, 2026             c_sizeof(3fortran)', &
 '']
 
 shortname="c_sizeof"
@@ -10239,7 +10253,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026        date_and_time(3fortran)', &
+'                              October 31, 2026        date_and_time(3fortran)', &
 '']
 
 shortname="date_and_time"
@@ -10264,12 +10278,15 @@ textblock=[character(len=256) :: &
 '           TYPE(kind=KIND),intent(in) :: a', &
 '', &
 'CHARACTERISTICS', &
-'  o  A my be integer, real, complex, or a BOZ-literal-constant', &
+'  o  A may be integer, real, complex, or a BOZ-literal-constant', &
 '', &
 '  o  the result is a doubleprecision real.', &
 '', &
 'DESCRIPTION', &
-'  DBLE(3) Converts A to double precision real type.', &
+'  DBLE(3) Converts A to double precision real type. It is equivalent to', &
+'', &
+'      integer,parameter :: dp=kind(0.0d0)', &
+'      real(a,kind=dp)', &
 '', &
 'OPTIONS', &
 '  o  A : a value to convert to a doubleprecision real.', &
@@ -10311,7 +10328,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 dble(3fortran)', &
+'                              October 31, 2026                 dble(3fortran)', &
 '']
 
 shortname="dble"
@@ -10480,7 +10497,7 @@ textblock=[character(len=256) :: &
 '     shall retain its previous allocation status or pointer association', &
 '     status.', &
 '', &
-'                               August 19, 2026           deallocate(7fortran)', &
+'                              October 31, 2026           deallocate(7fortran)', &
 '']
 
 shortname="deallocate"
@@ -10549,7 +10566,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               digits(3fortran)', &
+'                              October 31, 2026               digits(3fortran)', &
 '']
 
 shortname="digits"
@@ -10652,7 +10669,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  dim(3fortran)', &
+'                              October 31, 2026                  dim(3fortran)', &
 '']
 
 shortname="dim"
@@ -10749,7 +10766,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          dot_product(3fortran)', &
+'                              October 31, 2026          dot_product(3fortran)', &
 '']
 
 shortname="dot_product"
@@ -10856,7 +10873,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                dprod(3fortran)', &
+'                              October 31, 2026                dprod(3fortran)', &
 '']
 
 shortname="dprod"
@@ -10999,7 +11016,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              dshiftl(3fortran)', &
+'                              October 31, 2026              dshiftl(3fortran)', &
 '']
 
 shortname="dshiftl"
@@ -11145,7 +11162,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              dshiftr(3fortran)', &
+'                              October 31, 2026              dshiftr(3fortran)', &
 '']
 
 shortname="dshiftr"
@@ -11237,7 +11254,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026              endfile(7fortran)', &
+'                              October 31, 2026              endfile(7fortran)', &
 '']
 
 shortname="endfile"
@@ -11374,7 +11391,7 @@ textblock=[character(len=256) :: &
 '        End Subroutine', &
 '      End Module', &
 '', &
-'                               August 19, 2026          enumeration(5fortran)', &
+'                              October 31, 2026          enumeration(5fortran)', &
 '']
 
 shortname="enumeration"
@@ -11552,7 +11569,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              eoshift(3fortran)', &
+'                              October 31, 2026              eoshift(3fortran)', &
 '']
 
 shortname="eoshift"
@@ -11677,7 +11694,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              epsilon(3fortran)', &
+'                              October 31, 2026              epsilon(3fortran)', &
 '']
 
 shortname="epsilon"
@@ -11742,7 +11759,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                  erf(3fortran)', &
+'                              October 31, 2026                  erf(3fortran)', &
 '']
 
 shortname="erf"
@@ -11822,7 +11839,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 erfc(3fortran)', &
+'                              October 31, 2026                 erfc(3fortran)', &
 '']
 
 shortname="erfc"
@@ -11897,7 +11914,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          erfc_scaled(3fortran)', &
+'                              October 31, 2026          erfc_scaled(3fortran)', &
 '']
 
 shortname="erfc_scaled"
@@ -11981,7 +11998,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          event_query(3fortran)', &
+'                              October 31, 2026          event_query(3fortran)', &
 '']
 
 shortname="event_query"
@@ -12162,7 +12179,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026 execute_command_line(3fortran)', &
+'                              October 31, 2026 execute_command_line(3fortran)', &
 '']
 
 shortname="execute_command_line"
@@ -12474,7 +12491,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 exit(7fortran)', &
+'                              October 31, 2026                 exit(7fortran)', &
 '']
 
 shortname="exit"
@@ -12518,6 +12535,36 @@ textblock=[character(len=256) :: &
 '', &
 '         exp((re,im)) = exp(re) * cmplx(cos(im),sin(im),kind=kind(cx))', &
 '', &
+'  When the real component is zero (0.0) this reduces to the returned value', &
+'  containing sine and the cosine of the imaginary component of the input.', &
+'  This is relevant as it is a common situation in conversion between Polar and', &
+'  Cartesian coordinates, signal processing, Fourier analysis, and the', &
+'  computation of Jacobi and Givens rotations in linear algebra to require both', &
+'  the sine and cosine of a value. It is so common that languages other than', &
+'  Fortran frequently supply a sincos() function that returns both values. The', &
+'  equivalent to a sincos() function in Fortran could thus be', &
+'', &
+'         complex :: cv', &
+'         cv=exp(cmplx(0.0,EXPRESSION))', &
+'         mycos=cv%re', &
+'         mysin=cv%im', &
+'         ! or equivalently', &
+'         mycos=real(cv,kind=kind(cv))', &
+'         mysin=imag(cv)', &
+'', &
+'  Like a "sincos()" function this computes both values with a single call.  As', &
+'  demonstrated, the complex value returned contains the cos() in the real part', &
+'  and the sin() in the imaginary part. But modern compilers typically optimize', &
+'  an adjacent sin() and cos() call with the same argument into a call to an', &
+'  equivalent of sincos() and exp() solves a lot more than just the special', &
+'  case of an angle of zero (0) so this is potentially slower than the explicit', &
+'  separate calls (ie. exp() will likely execute conditional code that will be', &
+'  evalulated because the angle can be non-zero). On the other hand the EXP()', &
+'  expression vectorized on at least one compiler and outperforms the seperate', &
+'  calls by a factor of ten in another case so if your program spends a', &
+'  significant amount of time calculating such values it is worthwhile testing', &
+'  this usage.', &
+'', &
 '  Since EXP(3) is the inverse function of LOG(3) the maximum valid magnitude', &
 '  of the real component of X is LOG(HUGE(X)).', &
 '', &
@@ -12527,7 +12574,7 @@ textblock=[character(len=256) :: &
 '      Numerical Considerations', &
 '', &
 '       For very large real X, the result may overflow to infinity in', &
-'       finite-precision arithmetic. For very small (negative) real X ,', &
+'       finite-precision arithmetic. For very small (negative) real X', &
 '       the result approaches zero. Complex inputs with large imaginary', &
 '       parts may produce results with significant numerical errors due', &
 '       to the trigonometric functions involved.', &
@@ -12621,7 +12668,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  exp(3fortran)', &
+'                              October 31, 2026                  exp(3fortran)', &
 '']
 
 shortname="exp"
@@ -12766,7 +12813,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             exponent(3fortran)', &
+'                              October 31, 2026             exponent(3fortran)', &
 '']
 
 shortname="exponent"
@@ -12940,7 +12987,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026      extends_type_of(3fortran)', &
+'                              October 31, 2026      extends_type_of(3fortran)', &
 '']
 
 shortname="extends_type_of"
@@ -13229,7 +13276,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              findloc(3fortran)', &
+'                              October 31, 2026              findloc(3fortran)', &
 '']
 
 shortname="findloc"
@@ -13336,7 +13383,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                floor(3fortran)', &
+'                              October 31, 2026                floor(3fortran)', &
 '']
 
 shortname="floor"
@@ -13428,7 +13475,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                flush(7fortran)', &
+'                              October 31, 2026                flush(7fortran)', &
 '']
 
 shortname="flush"
@@ -13502,7 +13549,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             fraction(3fortran)', &
+'                              October 31, 2026             fraction(3fortran)', &
 '']
 
 shortname="fraction"
@@ -13648,7 +13695,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                gamma(3fortran)', &
+'                              October 31, 2026                gamma(3fortran)', &
 '']
 
 shortname="gamma"
@@ -13750,7 +13797,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          get_command(3fortran)', &
+'                              October 31, 2026          get_command(3fortran)', &
 '']
 
 shortname="get_command"
@@ -13897,7 +13944,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026 get_command_argument(3fortran)', &
+'                              October 31, 2026 get_command_argument(3fortran)', &
 '']
 
 shortname="get_command_argument"
@@ -14051,7 +14098,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2get_environment_variable(3fortran)', &
+'                              October 31, 2get_environment_variable(3fortran)', &
 '']
 
 shortname="get_environment_variable"
@@ -14317,7 +14364,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 huge(3fortran)', &
+'                              October 31, 2026                 huge(3fortran)', &
 '']
 
 shortname="huge"
@@ -14457,7 +14504,7 @@ textblock=[character(len=256) :: &
 '                 ifirst = answer', &
 '                 answer = irest', &
 '              enddo', &
-'              answer= iabs(answer)', &
+'              answer= abs(answer)', &
 '           endif', &
 '        end function gcd', &
 '        integer function gcd_vector(m)', &
@@ -14468,7 +14515,7 @@ textblock=[character(len=256) :: &
 '           if(vsize.gt.0)then', &
 '              gcd_vector = m(1)', &
 '              TILLONE: do i=1,vsize', &
-'                 gcd_vector = gcd(gcd_vector,iabs(m(i)))', &
+'                 gcd_vector = gcd(gcd_vector,abs(m(i)))', &
 '                 if (gcd_vector.eq.1) exit TILLONE', &
 '              enddo TILLONE', &
 '           else', &
@@ -14536,7 +14583,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                hypot(3fortran)', &
+'                              October 31, 2026                hypot(3fortran)', &
 '']
 
 shortname="hypot"
@@ -14651,7 +14698,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               iachar(3fortran)', &
+'                              October 31, 2026               iachar(3fortran)', &
 '']
 
 shortname="iachar"
@@ -14735,7 +14782,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 iall(3fortran)', &
+'                              October 31, 2026                 iall(3fortran)', &
 '']
 
 shortname="iall"
@@ -14821,7 +14868,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 iand(3fortran)', &
+'                              October 31, 2026                 iand(3fortran)', &
 '']
 
 shortname="iand"
@@ -14949,7 +14996,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 iany(3fortran)', &
+'                              October 31, 2026                 iany(3fortran)', &
 '']
 
 shortname="iany"
@@ -15048,7 +15095,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ibclr(3fortran)', &
+'                              October 31, 2026                ibclr(3fortran)', &
 '']
 
 shortname="ibclr"
@@ -15150,7 +15197,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ibits(3fortran)', &
+'                              October 31, 2026                ibits(3fortran)', &
 '']
 
 shortname="ibits"
@@ -15248,7 +15295,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ibset(3fortran)', &
+'                              October 31, 2026                ibset(3fortran)', &
 '']
 
 shortname="ibset"
@@ -15359,7 +15406,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ichar(3fortran)', &
+'                              October 31, 2026                ichar(3fortran)', &
 '']
 
 shortname="ichar"
@@ -15465,7 +15512,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 ieor(3fortran)', &
+'                              October 31, 2026                 ieor(3fortran)', &
 '']
 
 shortname="ieor"
@@ -15650,7 +15697,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                   if(7fortran)', &
+'                              October 31, 2026                   if(7fortran)', &
 '']
 
 shortname="if"
@@ -15701,7 +15748,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          image_index(3fortran)', &
+'                              October 31, 2026          image_index(3fortran)', &
 '']
 
 shortname="image_index"
@@ -15976,7 +16023,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             implicit(7fortran)', &
+'                              October 31, 2026             implicit(7fortran)', &
 '']
 
 shortname="implicit"
@@ -16160,7 +16207,7 @@ textblock=[character(len=256) :: &
 '      include "somemorecode.inc"', &
 '      end program show_include', &
 '', &
-'                               August 19, 2026              include(7fortran)', &
+'                              October 31, 2026              include(7fortran)', &
 '']
 
 shortname="include"
@@ -16262,7 +16309,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                index(3fortran)', &
+'                              October 31, 2026                index(3fortran)', &
 '']
 
 shortname="index"
@@ -16836,7 +16883,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026              inquire(7fortran)', &
+'                              October 31, 2026              inquire(7fortran)', &
 '']
 
 shortname="inquire"
@@ -16965,7 +17012,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  int(3fortran)', &
+'                              October 31, 2026                  int(3fortran)', &
 '']
 
 shortname="int"
@@ -17047,7 +17094,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  ior(3fortran)', &
+'                              October 31, 2026                  ior(3fortran)', &
 '']
 
 shortname="ior"
@@ -17135,7 +17182,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026              iparity(3fortran)', &
+'                              October 31, 2026              iparity(3fortran)', &
 '']
 
 shortname="iparity"
@@ -17265,7 +17312,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        is_contiguous(3fortran)', &
+'                              October 31, 2026        is_contiguous(3fortran)', &
 '']
 
 shortname="is_contiguous"
@@ -17361,7 +17408,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                ishft(3fortran)', &
+'                              October 31, 2026                ishft(3fortran)', &
 '']
 
 shortname="ishft"
@@ -17503,7 +17550,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               ishftc(3fortran)', &
+'                              October 31, 2026               ishftc(3fortran)', &
 '']
 
 shortname="ishftc"
@@ -17630,7 +17677,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026        is_iostat_end(3fortran)', &
+'                              October 31, 2026        is_iostat_end(3fortran)', &
 '']
 
 shortname="is_iostat_end"
@@ -17747,7 +17794,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        is_iostat_eor(3fortran)', &
+'                              October 31, 2026        is_iostat_eor(3fortran)', &
 '']
 
 shortname="is_iostat_eor"
@@ -17828,7 +17875,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 kind(3fortran)', &
+'                              October 31, 2026                 kind(3fortran)', &
 '']
 
 shortname="kind"
@@ -17997,7 +18044,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               lbound(3fortran)', &
+'                              October 31, 2026               lbound(3fortran)', &
 '']
 
 shortname="lbound"
@@ -18044,7 +18091,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             lcobound(3fortran)', &
+'                              October 31, 2026             lcobound(3fortran)', &
 '']
 
 shortname="lcobound"
@@ -18130,7 +18177,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                leadz(3fortran)', &
+'                              October 31, 2026                leadz(3fortran)', &
 '']
 
 shortname="leadz"
@@ -18272,7 +18319,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  len(3fortran)', &
+'                              October 31, 2026                  len(3fortran)', &
 '']
 
 shortname="len"
@@ -18378,7 +18425,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             len_trim(3fortran)', &
+'                              October 31, 2026             len_trim(3fortran)', &
 '']
 
 shortname="len_trim"
@@ -18489,7 +18536,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  lge(3fortran)', &
+'                              October 31, 2026                  lge(3fortran)', &
 '']
 
 shortname="lge"
@@ -18601,7 +18648,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  lgt(3fortran)', &
+'                              October 31, 2026                  lgt(3fortran)', &
 '']
 
 shortname="lgt"
@@ -18737,7 +18784,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  lle(3fortran)', &
+'                              October 31, 2026                  lle(3fortran)', &
 '']
 
 shortname="lle"
@@ -18852,7 +18899,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  llt(3fortran)', &
+'                              October 31, 2026                  llt(3fortran)', &
 '']
 
 shortname="llt"
@@ -18931,7 +18978,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                log10(3fortran)', &
+'                              October 31, 2026                log10(3fortran)', &
 '']
 
 shortname="log10"
@@ -19013,7 +19060,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  log(3fortran)', &
+'                              October 31, 2026                  log(3fortran)', &
 '']
 
 shortname="log"
@@ -19076,7 +19123,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            log_gamma(3fortran)', &
+'                              October 31, 2026            log_gamma(3fortran)', &
 '']
 
 shortname="log_gamma"
@@ -19299,7 +19346,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              logical(3fortran)', &
+'                              October 31, 2026              logical(3fortran)', &
 '']
 
 shortname="logical"
@@ -19867,7 +19914,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran Tutorials(license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             logicals(5fortran)', &
+'                              October 31, 2026             logicals(5fortran)', &
 '']
 
 shortname="logicals"
@@ -19957,7 +20004,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                maskl(3fortran)', &
+'                              October 31, 2026                maskl(3fortran)', &
 '']
 
 shortname="maskl"
@@ -20090,7 +20137,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                maskr(3fortran)', &
+'                              October 31, 2026                maskr(3fortran)', &
 '']
 
 shortname="maskr"
@@ -20326,7 +20373,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               matmul(3fortran)', &
+'                              October 31, 2026               matmul(3fortran)', &
 '']
 
 shortname="matmul"
@@ -20493,7 +20540,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  max(3fortran)', &
+'                              October 31, 2026                  max(3fortran)', &
 '']
 
 shortname="max"
@@ -20558,7 +20605,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          maxexponent(3fortran)', &
+'                              October 31, 2026          maxexponent(3fortran)', &
 '']
 
 shortname="maxexponent"
@@ -20681,7 +20728,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               maxloc(3fortran)', &
+'                              October 31, 2026               maxloc(3fortran)', &
 '']
 
 shortname="maxloc"
@@ -20861,7 +20908,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               maxval(3fortran)', &
+'                              October 31, 2026               maxval(3fortran)', &
 '']
 
 shortname="maxval"
@@ -21053,7 +21100,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                merge(3fortran)', &
+'                              October 31, 2026                merge(3fortran)', &
 '']
 
 shortname="merge"
@@ -21184,7 +21231,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026           merge_bits(3fortran)', &
+'                              October 31, 2026           merge_bits(3fortran)', &
 '']
 
 shortname="merge_bits"
@@ -21268,7 +21315,6 @@ textblock=[character(len=256) :: &
 '      implicit none', &
 '      integer :: i', &
 '      integer :: rectangle(3,4)=reshape([(-6+i,i=0,11)],[3,4])', &
-'      character(len=:),allocatable :: answer', &
 '      character(len=:),allocatable :: aanswer(:)', &
 '         print *, ''basics''', &
 '         print *, min(10.0,11.0,30.0,-100.0)', &
@@ -21337,7 +21383,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  min(3fortran)', &
+'                              October 31, 2026                  min(3fortran)', &
 '']
 
 shortname="min"
@@ -21401,7 +21447,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026          minexponent(3fortran)', &
+'                              October 31, 2026          minexponent(3fortran)', &
 '']
 
 shortname="minexponent"
@@ -21512,7 +21558,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               minloc(3fortran)', &
+'                              October 31, 2026               minloc(3fortran)', &
 '']
 
 shortname="minloc"
@@ -21728,7 +21774,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               minval(3fortran)', &
+'                              October 31, 2026               minval(3fortran)', &
 '']
 
 shortname="minval"
@@ -21841,7 +21887,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  mod(3fortran)', &
+'                              October 31, 2026                  mod(3fortran)', &
 '']
 
 shortname="mod"
@@ -21925,7 +21971,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026               modulo(3fortran)', &
+'                              October 31, 2026               modulo(3fortran)', &
 '']
 
 shortname="modulo"
@@ -22033,7 +22079,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           move_alloc(3fortran)', &
+'                              October 31, 2026           move_alloc(3fortran)', &
 '']
 
 shortname="move_alloc"
@@ -22187,7 +22233,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               mvbits(3fortran)', &
+'                              October 31, 2026               mvbits(3fortran)', &
 '']
 
 shortname="mvbits"
@@ -22800,7 +22846,7 @@ textblock=[character(len=256) :: &
 '      output procedure or by continuation of delimited character sequences,', &
 '      each output record begins with a blank character.', &
 '', &
-'                               August 19, 2026             namelist(7fortran)', &
+'                              October 31, 2026             namelist(7fortran)', &
 '']
 
 shortname="namelist"
@@ -22917,7 +22963,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026              nearest(3fortran)', &
+'                              October 31, 2026              nearest(3fortran)', &
 '']
 
 shortname="nearest"
@@ -23116,7 +23162,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             new_line(3fortran)', &
+'                              October 31, 2026             new_line(3fortran)', &
 '']
 
 shortname="new_line"
@@ -23266,7 +23312,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 next(3fortran)', &
+'                              October 31, 2026                 next(3fortran)', &
 '']
 
 shortname="next"
@@ -23418,7 +23464,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 nint(3fortran)', &
+'                              October 31, 2026                 nint(3fortran)', &
 '']
 
 shortname="nint"
@@ -23537,7 +23583,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                norm2(3fortran)', &
+'                              October 31, 2026                norm2(3fortran)', &
 '']
 
 shortname="norm2"
@@ -23572,6 +23618,12 @@ textblock=[character(len=256) :: &
 '  If an input bit is a one, that position is a zero on output. Conversely any', &
 '  input bit that is zero is a one on output.', &
 '', &
+'  This is called a bitwise Boolean inversion of integers. That is, NOT(3f)', &
+'  flips all the bits of its integer argument (changing 0s to 1s and 1s to 0s).', &
+'', &
+'  NOT(3) alongside other bitwise functions like IAND(3), IOR(3), or ISHFT(3)', &
+'  allows for complex bit manipulation.', &
+'', &
 'OPTIONS', &
 '  o  I : The value to flip the bits of.', &
 '', &
@@ -23604,6 +23656,31 @@ textblock=[character(len=256) :: &
 '        print *, 1234, not(1234)+1', &
 '        print *, -1234, not(-1234)+1', &
 '        print *, " of course ''x=-x'' works just fine and more generally."', &
+'        !', &
+'        call bitmask_example()', &
+'      contains', &
+'', &
+'      subroutine bitmask_example() ! Creating a Bitmask with NOT() and IAND()', &
+'', &
+'      ! A real-world use case for NOT() is combining it  with IAND() (bitwise', &
+'      ! AND) to clear specific bits in a bitmask. In modern Fortran there', &
+'      ! procedures like IBCLR(3f) to do such operations.', &
+'', &
+'      integer :: flags, mask, cleared_flags', &
+'', &
+'        ! Binary: 00001111 (in decimal: 15)', &
+'        flags = 15', &
+'', &
+'        ! We want to clear the 3rd bit (binary: 00000100, decimal: 4)', &
+'        mask = 4', &
+'', &
+'        ! NOT(mask) turns 00000100 into 11111011', &
+'        ! IAND then preserves everything EXCEPT the 3rd bit', &
+'        cleared_flags = IAND(flags, NOT(mask))', &
+'', &
+'        print *, "Resulting value: ", cleared_flags ! Outputs: 11 (binary: 00001011)', &
+'      end subroutine bitmask_example', &
+'', &
 '      end program demo_not', &
 '', &
 '  Results:', &
@@ -23617,6 +23694,7 @@ textblock=[character(len=256) :: &
 '       >        1234       -1234', &
 '       >       -1234        1234', &
 '       >  of course ''x=-x'' works just fine and more generally.', &
+'       >  Resulting value: 11', &
 '', &
 'STANDARD', &
 '  Fortran 95', &
@@ -23628,7 +23706,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  not(3fortran)', &
+'                              October 31, 2026                  not(3fortran)', &
 '']
 
 shortname="not"
@@ -23756,7 +23834,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 null(3fortran)', &
+'                              October 31, 2026                 null(3fortran)', &
 '']
 
 shortname="null"
@@ -23842,7 +23920,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026           num_images(3fortran)', &
+'                              October 31, 2026           num_images(3fortran)', &
 '']
 
 shortname="num_images"
@@ -24166,7 +24244,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                 open(7fortran)', &
+'                              October 31, 2026                 open(7fortran)', &
 '']
 
 shortname="open"
@@ -24320,7 +24398,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026         out_of_range(3fortran)', &
+'                              October 31, 2026         out_of_range(3fortran)', &
 '']
 
 shortname="out_of_range"
@@ -24451,7 +24529,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 pack(3fortran)', &
+'                              October 31, 2026                 pack(3fortran)', &
 '']
 
 shortname="pack"
@@ -24560,7 +24638,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               parity(3fortran)', &
+'                              October 31, 2026               parity(3fortran)', &
 '']
 
 shortname="parity"
@@ -24646,7 +24724,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               popcnt(3fortran)', &
+'                              October 31, 2026               popcnt(3fortran)', &
 '']
 
 shortname="popcnt"
@@ -24738,7 +24816,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               poppar(3fortran)', &
+'                              October 31, 2026               poppar(3fortran)', &
 '']
 
 shortname="poppar"
@@ -24806,7 +24884,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            precision(3fortran)', &
+'                              October 31, 2026            precision(3fortran)', &
 '']
 
 shortname="precision"
@@ -24931,7 +25009,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              present(3fortran)', &
+'                              October 31, 2026              present(3fortran)', &
 '']
 
 shortname="present"
@@ -25030,7 +25108,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             previous(3fortran)', &
+'                              October 31, 2026             previous(3fortran)', &
 '']
 
 shortname="previous"
@@ -25128,7 +25206,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                print(7fortran)', &
+'                              October 31, 2026                print(7fortran)', &
 '']
 
 shortname="print"
@@ -25364,7 +25442,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              product(3fortran)', &
+'                              October 31, 2026              product(3fortran)', &
 '']
 
 shortname="product"
@@ -25455,7 +25533,7 @@ textblock=[character(len=256) :: &
 '  A main program, external subprogram, module, submodule, or block data', &
 '  program unit.', &
 '', &
-'                               August 19, 2026              program(7fortran)', &
+'                              October 31, 2026              program(7fortran)', &
 '']
 
 shortname="program"
@@ -25527,7 +25605,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                radix(3fortran)', &
+'                              October 31, 2026                radix(3fortran)', &
 '']
 
 shortname="radix"
@@ -25607,7 +25685,7 @@ textblock=[character(len=256) :: &
 '', &
 '  _Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          random_init(3fortran)', &
+'                              October 31, 2026          random_init(3fortran)', &
 '']
 
 shortname="random_init"
@@ -25706,7 +25784,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026        random_number(3fortran)', &
+'                              October 31, 2026        random_number(3fortran)', &
 '']
 
 shortname="random_number"
@@ -25764,7 +25842,7 @@ textblock=[character(len=256) :: &
 '      program demo_random_seed', &
 '        implicit none', &
 '        integer, allocatable :: seed(:),initial_seed(:)', &
-'        integer :: i,j,n', &
+'        integer :: i,n', &
 '        real :: x(3)', &
 '        call random_seed() ! set random seed if f2023', &
 '', &
@@ -25838,7 +25916,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026          random_seed(3fortran)', &
+'                              October 31, 2026          random_seed(3fortran)', &
 '']
 
 shortname="random_seed"
@@ -25918,7 +25996,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                range(3fortran)', &
+'                              October 31, 2026                range(3fortran)', &
 '']
 
 shortname="range"
@@ -26088,7 +26166,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 rank(3fortran)', &
+'                              October 31, 2026                 rank(3fortran)', &
 '']
 
 shortname="rank"
@@ -26152,7 +26230,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                 read(7fortran)', &
+'                              October 31, 2026                 read(7fortran)', &
 '']
 
 shortname="read"
@@ -26261,7 +26339,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 real(3fortran)', &
+'                              October 31, 2026                 real(3fortran)', &
 '']
 
 shortname="real"
@@ -26467,7 +26545,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               reduce(3fortran)', &
+'                              October 31, 2026               reduce(3fortran)', &
 '']
 
 shortname="reduce"
@@ -26543,7 +26621,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               repeat(3fortran)', &
+'                              October 31, 2026               repeat(3fortran)', &
 '']
 
 shortname="repeat"
@@ -26757,7 +26835,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              reshape(3fortran)', &
+'                              October 31, 2026              reshape(3fortran)', &
 '']
 
 shortname="reshape"
@@ -26882,7 +26960,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               return(7fortran)', &
+'                              October 31, 2026               return(7fortran)', &
 '']
 
 shortname="return"
@@ -26979,7 +27057,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               rewind(7fortran)', &
+'                              October 31, 2026               rewind(7fortran)', &
 '']
 
 shortname="rewind"
@@ -27017,7 +27095,7 @@ textblock=[character(len=256) :: &
 '', &
 'RESULT', &
 '  The return value is of the same type and kind as X. The value returned is', &
-'  equal to ABS(FRACTION(X)) * FLOAT(RADIX(X))**DIGITS(X).', &
+'  equal to ABS(FRACTION(X)) * REAL(RADIX(X))**DIGITS(X).', &
 '', &
 'EXAMPLES', &
 '  Sample program:', &
@@ -27030,24 +27108,24 @@ textblock=[character(len=256) :: &
 '      real(kind=sgl) :: x', &
 '        x=-3.0_sgl', &
 '        print gen, &', &
-'        ''rrspacing('',x,''_sgl)='', rrspacing(x),                   nl, &', &
-'        ''rrspacing(x)=abs(fraction(x))*float(radix(x))**digits(x)'',  nl, &', &
-'        ''so this should be the same as rrspacing():'',                      nl, &', &
-'        abs( fraction(x) ) * float( radix(x) )**digits(x),           nl, &', &
-'        ''RRSPACING (-3.0) has the value 0.75x2**24 for reals'',       nl, &', &
-'        ''on current typical platforms. For reference:'',            nl, &', &
-'        ''   0.75*2**24='', 0.75*2**24,                                      nl, &', &
-'        ''sign should not matter, so'',rrspacing(x)==rrspacing(-x),    nl, &', &
-'        ''note the kind of the value is significant'',               nl, &', &
-'        rrspacing(-3.0_dbl),                                         nl, &', &
-'        ''for common platforms rrspacing(487923.3d0)=>'',            nl, &', &
-'        ''   8.382458680573952E+015'',                               nl, &', &
-'        rrspacing(487923.3d0),                                       nl, &', &
+'        ''rrspacing('',x,''_sgl)='', rrspacing(x),                  nl, &', &
+'        ''rrspacing(x)=abs(fraction(x))*real(radix(x))**digits(x)'',  nl, &', &
+'        ''so this should be the same as rrspacing():'',                     nl, &', &
+'        abs( fraction(x) ) * real( radix(x) )**digits(x),           nl, &', &
+'        ''RRSPACING (-3.0) has the value 0.75x2**24 for reals'',      nl, &', &
+'        ''on current typical platforms. For reference:'',           nl, &', &
+'        ''   0.75*2**24='', 0.75*2**24,                                     nl, &', &
+'        ''sign should not matter, so'',rrspacing(x)==rrspacing(-x),   nl, &', &
+'        ''note the kind of the value is significant'',              nl, &', &
+'        rrspacing(-3.0_dbl),                                        nl, &', &
+'        ''for common platforms rrspacing(487923.3d0)=>'',           nl, &', &
+'        ''   8.382458680573952E+015'',                              nl, &', &
+'        rrspacing(487923.3d0),                                      nl, &', &
 '        '' ''', &
 '      end program demo_rrspacing', &
 '', &
 '       > rrspacing(-3.00000000_sgl)=12582912.0', &
-'       > rrspacing(x)=abs(fraction(x))*float(radix(x))**digits(x)', &
+'       > rrspacing(x)=abs(fraction(x))*real(radix(x))**digits(x)', &
 '       > so this should be the same as rrspacing():', &
 '       > 12582912.0', &
 '       > RRSPACING (-3.0) has the value 0.75x2**24 for reals', &
@@ -27069,7 +27147,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026            rrspacing(3fortran)', &
+'                              October 31, 2026            rrspacing(3fortran)', &
 '']
 
 shortname="rrspacing"
@@ -27204,7 +27282,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         same_type_as(3fortran)', &
+'                              October 31, 2026         same_type_as(3fortran)', &
 '']
 
 shortname="same_type_as"
@@ -27306,7 +27384,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                scale(3fortran)', &
+'                              October 31, 2026                scale(3fortran)', &
 '']
 
 shortname="scale"
@@ -27405,7 +27483,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 scan(3fortran)', &
+'                              October 31, 2026                 scan(3fortran)', &
 '']
 
 shortname="scan"
@@ -27438,7 +27516,7 @@ textblock=[character(len=256) :: &
 '  For further details see the specific documentation in the topics', &
 '  SELECT_CASE, SELECT_RANK, and SELECT_TYPE.', &
 '', &
-'                               August 19, 2026               select(7fortran)', &
+'                              October 31, 2026               select(7fortran)', &
 '']
 
 shortname="select"
@@ -27607,7 +27685,7 @@ textblock=[character(len=256) :: &
 '        end select', &
 '        end program demo_select_case', &
 '', &
-'                               August 19, 2026          select_case(7fortran)', &
+'                              October 31, 2026          select_case(7fortran)', &
 '']
 
 shortname="select_case"
@@ -27770,7 +27848,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026   selected_char_kind(3fortran)', &
+'                              October 31, 2026   selected_char_kind(3fortran)', &
 '']
 
 shortname="selected_char_kind"
@@ -27888,7 +27966,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026    selected_int_kind(3fortran)', &
+'                              October 31, 2026    selected_int_kind(3fortran)', &
 '']
 
 shortname="selected_int_kind"
@@ -28016,7 +28094,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026   selected_real_kind(3fortran)', &
+'                              October 31, 2026   selected_real_kind(3fortran)', &
 '']
 
 shortname="selected_real_kind"
@@ -28093,7 +28171,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         set_exponent(3fortran)', &
+'                              October 31, 2026         set_exponent(3fortran)', &
 '']
 
 shortname="set_exponent"
@@ -28204,7 +28282,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                shape(3fortran)', &
+'                              October 31, 2026                shape(3fortran)', &
 '']
 
 shortname="shape"
@@ -28337,7 +28415,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               shifta(3fortran)', &
+'                              October 31, 2026               shifta(3fortran)', &
 '']
 
 shortname="shifta"
@@ -28473,7 +28551,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               shiftl(3fortran)', &
+'                              October 31, 2026               shiftl(3fortran)', &
 '']
 
 shortname="shiftl"
@@ -28610,7 +28688,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               shiftr(3fortran)', &
+'                              October 31, 2026               shiftr(3fortran)', &
 '']
 
 shortname="shiftr"
@@ -28706,7 +28784,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sign(3fortran)', &
+'                              October 31, 2026                 sign(3fortran)', &
 '']
 
 shortname="sign"
@@ -28854,7 +28932,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  sin(3fortran)', &
+'                              October 31, 2026                  sin(3fortran)', &
 '']
 
 shortname="sin"
@@ -28986,7 +29064,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sind(3fortran)', &
+'                              October 31, 2026                 sind(3fortran)', &
 '']
 
 shortname="sind"
@@ -29084,7 +29162,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sinh(3fortran)', &
+'                              October 31, 2026                 sinh(3fortran)', &
 '']
 
 shortname="sinh"
@@ -29193,7 +29271,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                sinpi(3fortran)', &
+'                              October 31, 2026                sinpi(3fortran)', &
 '']
 
 shortname="sinpi"
@@ -29362,7 +29440,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 size(3fortran)', &
+'                              October 31, 2026                 size(3fortran)', &
 '']
 
 shortname="size"
@@ -29442,7 +29520,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026              spacing(3fortran)', &
+'                              October 31, 2026              spacing(3fortran)', &
 '']
 
 shortname="spacing"
@@ -29579,7 +29657,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                split(3fortran)', &
+'                              October 31, 2026                split(3fortran)', &
 '']
 
 shortname="split"
@@ -29761,7 +29839,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               spread(3fortran)', &
+'                              October 31, 2026               spread(3fortran)', &
 '']
 
 shortname="spread"
@@ -29866,7 +29944,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 sqrt(3fortran)', &
+'                              October 31, 2026                 sqrt(3fortran)', &
 '']
 
 shortname="sqrt"
@@ -29933,59 +30011,119 @@ textblock=[character(len=256) :: &
 'EXAMPLES', &
 '  Sample:', &
 '', &
-'        program demo_stop', &
-'        ! select which STOP call to make from command line', &
-'        use, intrinsic :: iso_fortran_env, only : stderr=>ERROR_UNIT', &
-'        implicit none', &
-'        integer :: istat, argument_length, stopcode', &
-'        character(len=:),allocatable :: which, message', &
-'           ! allocate string array big enough to hold command line', &
-'           call get_command_argument(number=1,length=argument_length)', &
-'           ! argument strings and related information', &
-'           if(allocated(which))deallocate(which)', &
-'           allocate(character(len=argument_length) :: which)', &
-'           call get_command_argument(1, which,status=istat)', &
-'           if(istat.ne.0)which=''''', &
-'           select case(which)', &
+'      program demo_stop', &
+'      ! select which STOP call to make from command line', &
+'      use, intrinsic :: iso_fortran_env, only : stderr=>ERROR_UNIT', &
+'      implicit none', &
+'      integer                     :: stopcode, i', &
+'      character(len=:),allocatable :: which, message', &
+'      character(len=*),parameter   :: types(*)=[character(len=20) :: &', &
+'        ''basic'',  &', &
+'        ''text'', &', &
+'        ''zero'', &', &
+'        ''nonzero'', &', &
+'        ''variable'', &', &
+'        ''expression'', &', &
+'        ''error'', &', &
+'        ''errornum'', &', &
+'        ''errorstring'']', &
+'', &
+'        which=get_arg(1)', &
+'        !if(which=='''')which=''all''', &
+'', &
+'        select case(which)', &
 '           ! normal terminations:', &
 '           ! A STOP with no non-zero numeric parameter is a normal', &
 '           ! termination and generally returns a zero status value if the', &
 '           ! system supports return statuses', &
-'           case(''basic''); stop    ! usually displays nothing', &
-'           case(''zero'');  stop 0  ! sometimes displays "STOP 0" or "0"', &
-'           case(''text'');  stop ''That is all, folks!''', &
+'         case(''basic''); stop  ! usually displays nothing', &
+'         case(''zero'');  stop 0  ! sometimes displays "STOP 0" or "0"', &
+'         case(''text'');  stop ''That is all, folks!''', &
 '           !', &
 '           ! All other stops are generally used to indicate an error or', &
 '           ! special exit type', &
-'           case(''nonzero'');               stop 10', &
-'           case(''variable''); stopcode=11;   stop stopcode', &
-'           case(''expression''); stopcode=11; stop 110/stopcode', &
-'           case(''string''); message=''oops'';  stop ''ERROR:[''//message//'']''', &
+'         case(''nonzero'');             stop 10', &
+'         case(''variable''); stopcode=11;   stop stopcode', &
+'         case(''expression''); stopcode=11; stop 110/stopcode', &
+'         case(''string''); message=''oops'';  stop ''ERROR:[''//message//'']''', &
 '           ! Error terminations:', &
 '           ! ERROR STOP is always an error stop, even without a stop-code', &
 '           ! ERROR STOP often displays a traceback but that is not required', &
-'           case(''error'')', &
-'              error stop', &
-'           case(''errornum'')', &
-'              stopcode=10', &
-'              error stop stopcode+3', &
-'           case(''errorstring'')', &
-'              message=''That is all, folks!''', &
-'              error stop ''ERROR:''//message', &
-'           case default', &
-'              write(*,''(a)'')''enter a stop type:'', &', &
-'                   & ''{basic, text, zero, nonzero, variable, expression}'', &', &
-'                   & ''{error, errornum, errorstring}''', &
-'              write(*,*)''try again ...''', &
-'           end select', &
-'        end program demo_stop', &
+'         case(''error'')', &
+'           error stop', &
+'         case(''errornum'')', &
+'           stopcode=10', &
+'           error stop stopcode+3', &
+'         case(''errorstring'')', &
+'           message=''That is all, folks!''', &
+'           error stop ''ERROR:''//message', &
+'         case(''all'')', &
+'           which=get_arg(0)', &
+'           do i=1,size(types)', &
+'              write(*,*)which//'' ''//types(i)', &
+'              call cmd(which//'' ''//types(i))', &
+'           enddo', &
+'         case default', &
+'           if(which.eq.'''')then', &
+'              write(*,''(a)'')''enter a stop type on command line.''', &
+'           else', &
+'              write(*,''(a)'')''unknown selection ''//which', &
+'           endif', &
+'           write(*,''(*(a,1x))'')&', &
+'           &''types are'',(trim(types(i)),i=1,size(types)),''or "all"''', &
+'        end select', &
+'      contains', &
+'', &
+'        elemental impure subroutine cmd(command)', &
+'           ! a functional interface for calling system commands', &
+'           use, intrinsic :: iso_fortran_env, only : &', &
+'           & stderr=>ERROR_UNIT, stdout=>OUTPUT_UNIT', &
+'           character(len=*),intent(in) :: command', &
+'           logical                    :: wait', &
+'           integer                    :: exitstat', &
+'           integer                    :: cmdstat', &
+'           character(len=256)         :: cmdmsg', &
+'           wait=.false.', &
+'           exitstat=0', &
+'           cmdstat=0', &
+'           call execute_command_line(command=command,wait=wait, &', &
+'           & exitstat=exitstat,cmdstat=cmdstat,cmdmsg=cmdmsg)', &
+'           if(cmdstat.ne.0)then', &
+'              flush(stdout)', &
+'              write(stderr,''(a)'')trim(cmdmsg)', &
+'              flush(stderr)', &
+'           endif', &
+'           if(exitstat.ne.0)then', &
+'              flush(stdout)', &
+'              write(stderr,''(*(g0))'')''exitstat='',exitstat,'':'',trim(command)', &
+'              flush(stderr)', &
+'           endif', &
+'           !cmd=merge(.true.,.false.,exitstat==0)', &
+'        end subroutine cmd', &
+'', &
+'        function get_arg(n,status) result(arg)', &
+'           integer,intent(in)          :: n', &
+'           integer,intent(out),optional :: status', &
+'           integer                     :: argument_length, istat', &
+'           character(len=:),allocatable :: arg', &
+'           !', &
+'           ! allocate string big enough to hold command line argument', &
+'           !', &
+'           call get_command_argument( number=n, length=argument_length )', &
+'           if(allocated(arg))deallocate( arg )', &
+'           allocate(character(len=argument_length) :: arg )', &
+'           call get_command_argument(n, arg, status=istat )', &
+'           if(present(status)) status=istat', &
+'        end function get_arg', &
+'', &
+'      end program demo_stop', &
 '', &
 'STANDARD', &
 '  FORTRAN 77, ERROR STOP introduced in Fortran f2018', &
 '', &
 '  Fortran statement descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 stop(7fortran)', &
+'                              October 31, 2026                 stop(7fortran)', &
 '']
 
 shortname="stop"
@@ -30094,7 +30232,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         storage_size(3fortran)', &
+'                              October 31, 2026         storage_size(3fortran)', &
 '']
 
 shortname="storage_size"
@@ -30318,7 +30456,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  sum(3fortran)', &
+'                              October 31, 2026                  sum(3fortran)', &
 '']
 
 shortname="sum"
@@ -30475,7 +30613,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026         system_clock(3fortran)', &
+'                              October 31, 2026         system_clock(3fortran)', &
 '']
 
 shortname="system_clock"
@@ -30536,7 +30674,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  tan(3fortran)', &
+'                              October 31, 2026                  tan(3fortran)', &
 '']
 
 shortname="tan"
@@ -30598,7 +30736,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 tand(3fortran)', &
+'                              October 31, 2026                 tand(3fortran)', &
 '']
 
 shortname="tand"
@@ -30668,7 +30806,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026                 tanh(3fortran)', &
+'                              October 31, 2026                 tanh(3fortran)', &
 '']
 
 shortname="tanh"
@@ -30746,7 +30884,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                tanpi(3fortran)', &
+'                              October 31, 2026                tanpi(3fortran)', &
 '']
 
 shortname="tanpi"
@@ -30831,7 +30969,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026           this_image(3fortran)', &
+'                              October 31, 2026           this_image(3fortran)', &
 '']
 
 shortname="this_image"
@@ -30898,7 +31036,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 tiny(3fortran)', &
+'                              October 31, 2026                 tiny(3fortran)', &
 '']
 
 shortname="tiny"
@@ -31091,7 +31229,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026             tokenize(3fortran)', &
+'                              October 31, 2026             tokenize(3fortran)', &
 '']
 
 shortname="tokenize"
@@ -31192,7 +31330,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               trailz(3fortran)', &
+'                              October 31, 2026               trailz(3fortran)', &
 '']
 
 shortname="trailz"
@@ -31318,7 +31456,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions', &
 '', &
-'                               August 19, 2026             transfer(3fortran)', &
+'                              October 31, 2026             transfer(3fortran)', &
 '']
 
 shortname="transfer"
@@ -31437,7 +31575,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026            transpose(3fortran)', &
+'                              October 31, 2026            transpose(3fortran)', &
 '']
 
 shortname="transpose"
@@ -31538,7 +31676,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                 trim(3fortran)', &
+'                              October 31, 2026                 trim(3fortran)', &
 '']
 
 shortname="trim"
@@ -31715,7 +31853,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               ubound(3fortran)', &
+'                              October 31, 2026               ubound(3fortran)', &
 '']
 
 shortname="ubound"
@@ -31760,7 +31898,7 @@ textblock=[character(len=256) :: &
 'SEE ALSO', &
 '  LCOBOUND(3), LBOUND(3), UBOUND(3)', &
 '', &
-'                               August 19, 2026             ucobound(3fortran)', &
+'                              October 31, 2026             ucobound(3fortran)', &
 '']
 
 shortname="ucobound"
@@ -31936,7 +32074,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               unpack(3fortran)', &
+'                              October 31, 2026               unpack(3fortran)', &
 '']
 
 shortname="unpack"
@@ -32202,7 +32340,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026                  use(7fortran)', &
+'                              October 31, 2026                  use(7fortran)', &
 '']
 
 shortname="use"
@@ -32583,7 +32721,7 @@ textblock=[character(len=256) :: &
 '', &
 '  Fortran intrinsic descriptions (license: MIT) @urbanjost', &
 '', &
-'                               August 19, 2026               verify(3fortran)', &
+'                              October 31, 2026               verify(3fortran)', &
 '']
 
 shortname="verify"
@@ -32660,7 +32798,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                 wait(7fortran)', &
+'                              October 31, 2026                 wait(7fortran)', &
 '']
 
 shortname="wait"
@@ -32873,7 +33011,7 @@ textblock=[character(len=256) :: &
 '       > iflag=', &
 '       >       0      0      0     0      0      1      0      0      0      0', &
 '', &
-'                               August 19, 2026                where(7fortran)', &
+'                              October 31, 2026                where(7fortran)', &
 '']
 
 shortname="where"
@@ -32894,7 +33032,7 @@ textblock=[character(len=256) :: &
 '  BACKSPACE(7), CLOSE(7), ENDFILE(7), FLUSH(7), INQUIRE(7), OPEN(7), PRINT(7),', &
 '  READ(7), REWIND(7), WAIT(7), WRITE(7)', &
 '', &
-'                               August 19, 2026                write(7fortran)', &
+'                              October 31, 2026                write(7fortran)', &
 '']
 
 shortname="write"

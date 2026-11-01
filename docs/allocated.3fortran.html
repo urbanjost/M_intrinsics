@@ -155,51 +155,66 @@ returns .false..
 Sample program:
 <P>
 <PRE>
-    program demo_allocated
-    use,intrinsic :: iso_fortran_env, only : dp=&gt;real64,sp=&gt;real32
-    implicit none
-    real(kind=sp), allocatable :: x(:)
-    character(len=256) :: message
-    integer :: istat
-      ! basics
-       if( allocated(x)) then
-           write(*,*)&#146;do things if allocated&#146;
-       else
-           write(*,*)&#146;do things if not allocated&#146;
-       endif
+       program demo_allocated
+       use,intrinsic :: iso_fortran_env, only : dp=&gt;real64,sp=&gt;real32
+       implicit none
+       real(kind=sp), allocatable :: x(:)
+       character(len=256) :: message
+       integer :: istat
 <P>
-       ! if already allocated, deallocate
-       if ( allocated(x) ) deallocate(x,STAT=istat, ERRMSG=message )
-       if(istat.ne.0)then
-          write(*,*)trim(message)
-          stop
-       endif
+         ! basics
+          if( allocated(x)) then
+              write(*,*)&#146;already allocated ????&#146;
+              write(*,*)&#146;SIZE(X)=&#146;,size(x)
+          else
+              write(*,*)&#146;not allocated so allocate it&#146;
+              allocate(x(10))
+          endif
 <P>
-       ! only if not allocated, allocate
-       if ( .not. allocated(x) ) allocate(x(20))
+          ! how to test if already allocated, and deallocate if allocated
+          if ( allocated(x) ) then
+             write(*,*)&#146;&lt;warning&gt; already allocated!&#146;
+             deallocate(x,STAT=istat, ERRMSG=message )
+             if(istat.ne.0)then
+                write(*,*)trim(message)
+                stop
+             endif
+          endif
 <P>
-      ! allocation and intent(out)
-       call intentout(x)
-       write(*,*)&#146;note it is deallocated!&#146;,allocated(x)
+          ! only if not allocated, allocate
+          if ( .not. allocated(x) ) allocate(x(20))
+          write(*,*)&#146;size of x() is now 10 or 20? It is &#146;,size(x)
 <P>
-       contains
+         ! a little surprise is that there is no call to deallocate
+         ! in the INTENTOUT(3) procedure but X will be deallocated
+         ! after this call!
+          call intentout(x)
+          write(*,*)merge(&#146;x is allocated  &#146;,&#146;x is deallocated&#146;,allocated(x))
 <P>
-       subroutine intentout(arr)
-       ! note that if arr has intent(out) and is allocatable,
-       ! arr is deallocated on entry
-       real(kind=sp),intent(out),allocatable :: arr(:)
-           write(*,*)&#146;note it was allocated in calling program&#146;,allocated(arr)
-       end subroutine intentout
+          contains
 <P>
-    end program demo_allocated
+          subroutine intentout(arr)
+          ! note that if arr has intent(out) and is allocatable,
+          ! arr is deallocated on entry
+          real(kind=sp),intent(out),allocatable :: arr(:)
+              write(*,&#146;(a)&#146;) &
+              &#146;note ARR might be allocated in calling program but because&#146;, &
+              &#146;of intent(out) it will be deallocated on entry to this&#146;, &
+              &#146;procedure automatically&#146;
+          end subroutine intentout
+<P>
+       end program demo_allocated
 <P>
 </PRE>
 Results:
 <P>
 <PRE>
-     &gt;  do things if not allocated
-     &gt;  note it was allocated in calling program F
-     &gt;  note it is deallocated! F
+     &gt; not allocated so allocate it
+     &gt; &lt;warning&gt; already allocated!
+     &gt; size of x() is now 10 or 20? It is 20
+     &gt; note ARR might be allocated in calling program but because
+     &gt; of intent(out) it will be deallocated on entry to this
+     &gt; procedure automatically
 <P>
 </PRE>
 </BLOCKQUOTE>

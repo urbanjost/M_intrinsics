@@ -147,52 +147,112 @@ concept.
 Sample:
 <P>
 <PRE>
-       program demo_stop
-       ! select which STOP call to make from command line
-       use, intrinsic :: iso_fortran_env, only : stderr=&gt;ERROR_UNIT
-       implicit none
-       integer :: istat, argument_length, stopcode
-       character(len=:),allocatable :: which, message
-          ! allocate string array big enough to hold command line
-          call get_command_argument(number=1,length=argument_length)
-          ! argument strings and related information
-          if(allocated(which))deallocate(which)
-          allocate(character(len=argument_length) :: which)
-          call get_command_argument(1, which,status=istat)
-          if(istat.ne.0)which=&#146;&#146;
-          select case(which)
+    program demo_stop
+    ! select which STOP call to make from command line
+    use, intrinsic :: iso_fortran_env, only : stderr=&gt;ERROR_UNIT
+    implicit none
+    integer                      :: stopcode, i
+    character(len=:),allocatable :: which, message
+    character(len=*),parameter   :: types(*)=[character(len=20) :: &
+       &#146;basic&#146;,  &
+       &#146;text&#146;, &
+       &#146;zero&#146;, &
+       &#146;nonzero&#146;, &
+       &#146;variable&#146;, &
+       &#146;expression&#146;, &
+       &#146;error&#146;, &
+       &#146;errornum&#146;, &
+       &#146;errorstring&#146;]
+<P>
+       which=get_arg(1)
+       !if(which==&#146;&#146;)which=&#146;all&#146;
+<P>
+       select case(which)
           ! normal terminations:
           ! A STOP with no non-zero numeric parameter is a normal
           ! termination and generally returns a zero status value if the
           ! system supports return statuses
-          case(&#146;basic&#146;); stop    ! usually displays nothing
-          case(&#146;zero&#146;);  stop 0  ! sometimes displays "STOP 0" or "0"
-          case(&#146;text&#146;);  stop &#146;That is all, folks!&#146;
+        case(&#146;basic&#146;); stop    ! usually displays nothing
+        case(&#146;zero&#146;);  stop 0  ! sometimes displays "STOP 0" or "0"
+        case(&#146;text&#146;);  stop &#146;That is all, folks!&#146;
           !
           ! All other stops are generally used to indicate an error or
           ! special exit type
-          case(&#146;nonzero&#146;);                 stop 10
-          case(&#146;variable&#146;); stopcode=11;   stop stopcode
-          case(&#146;expression&#146;); stopcode=11; stop 110/stopcode
-          case(&#146;string&#146;); message=&#146;oops&#146;;  stop &#146;ERROR:[&#146;//message//&#146;]&#146;
+        case(&#146;nonzero&#146;);               stop 10
+        case(&#146;variable&#146;); stopcode=11;   stop stopcode
+        case(&#146;expression&#146;); stopcode=11; stop 110/stopcode
+        case(&#146;string&#146;); message=&#146;oops&#146;;  stop &#146;ERROR:[&#146;//message//&#146;]&#146;
           ! Error terminations:
           ! ERROR STOP is always an error stop, even without a stop-code
           ! ERROR STOP often displays a traceback but that is not required
-          case(&#146;error&#146;)
-             error stop
-          case(&#146;errornum&#146;)
-             stopcode=10
-             error stop stopcode+3
-          case(&#146;errorstring&#146;)
-             message=&#146;That is all, folks!&#146;
-             error stop &#146;ERROR:&#146;//message
-          case default
-             write(*,&#146;(a)&#146;)&#146;enter a stop type:&#146;, &
-                  & &#146;{basic, text, zero, nonzero, variable, expression}&#146;, &
-                  & &#146;{error, errornum, errorstring}&#146;
-             write(*,*)&#146;try again &#46;&#46;&#46;&#146;
-          end select
-       end program demo_stop
+        case(&#146;error&#146;)
+          error stop
+        case(&#146;errornum&#146;)
+          stopcode=10
+          error stop stopcode+3
+        case(&#146;errorstring&#146;)
+          message=&#146;That is all, folks!&#146;
+          error stop &#146;ERROR:&#146;//message
+        case(&#146;all&#146;)
+          which=get_arg(0)
+          do i=1,size(types)
+             write(*,*)which//&#146; &#146;//types(i)
+             call cmd(which//&#146; &#146;//types(i))
+          enddo
+        case default
+          if(which.eq.&#146;&#146;)then
+             write(*,&#146;(a)&#146;)&#146;enter a stop type on command line.&#146;
+          else
+             write(*,&#146;(a)&#146;)&#146;unknown selection &#146;//which
+          endif
+          write(*,&#146;(*(a,1x))&#146;)&
+          &&#146;types are&#146;,(trim(types(i)),i=1,size(types)),&#146;or "all"&#146;
+       end select
+    contains
+<P>
+       elemental impure subroutine cmd(command)
+          ! a functional interface for calling system commands
+          use, intrinsic :: iso_fortran_env, only : &
+          & stderr=&gt;ERROR_UNIT, stdout=&gt;OUTPUT_UNIT
+          character(len=*),intent(in) :: command
+          logical                    :: wait
+          integer                    :: exitstat
+          integer                    :: cmdstat
+          character(len=256)         :: cmdmsg
+          wait=.false.
+          exitstat=0
+          cmdstat=0
+          call execute_command_line(command=command,wait=wait, &
+          & exitstat=exitstat,cmdstat=cmdstat,cmdmsg=cmdmsg)
+          if(cmdstat.ne.0)then
+             flush(stdout)
+             write(stderr,&#146;(a)&#146;)trim(cmdmsg)
+             flush(stderr)
+          endif
+          if(exitstat.ne.0)then
+             flush(stdout)
+             write(stderr,&#146;(*(g0))&#146;)&#146;exitstat=&#146;,exitstat,&#146;:&#146;,trim(command)
+             flush(stderr)
+          endif
+          !cmd=merge(.true.,.false.,exitstat==0)
+       end subroutine cmd
+<P>
+       function get_arg(n,status) result(arg)
+          integer,intent(in)          :: n
+          integer,intent(out),optional :: status
+          integer                     :: argument_length, istat
+          character(len=:),allocatable :: arg
+          !
+          ! allocate string big enough to hold command line argument
+          !
+          call get_command_argument( number=n, length=argument_length )
+          if(allocated(arg))deallocate( arg )
+          allocate(character(len=argument_length) :: arg )
+          call get_command_argument(n, arg, status=istat )
+          if(present(status)) status=istat
+       end function get_arg
+<P>
+    end program demo_stop
 <P>
 </PRE>
 </BLOCKQUOTE>

@@ -10,7 +10,7 @@ use M_attr,       only : attr, attr_update
 use M_io,         only : filewrite, fileread, get_env
 use M_vendor,     only : system_isatty
 implicit none
-type(regex_pattern)            :: p, start_p, end_p
+type(regex_pattern)            :: p, start_p, end_p, filter_p
 character(len=*),parameter     :: gen='(*(g0:))'
 character(len=:),allocatable   :: help_text(:), version_text(:)
 character(len=256),allocatable :: manual(:),section(:),clone_no_color(:)
@@ -20,6 +20,7 @@ character(len=:),allocatable   :: query
 character(len=:),allocatable   :: filename
 character(len=:),allocatable   :: templine
 character(len=:),allocatable   :: last
+character(len=:),allocatable   :: G_filter
 character(len=:),allocatable   :: editor
 character(len=:),allocatable   :: cmd
 real                           :: rm
@@ -35,6 +36,7 @@ integer                        :: ierr
 integer                        :: direction
 integer                        :: irestore
 integer                        :: search_end
+logical                        :: at_end
 logical                        :: showblanks
 logical                        :: number
 logical                        :: topic
@@ -54,6 +56,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
    ! process command line
    number=.false.
    remember='f'
+   G_filter=''
    cmdmode=.false.
    showblanks=.true.
    iinf=0
@@ -184,6 +187,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
       ! display what was found
       ilines=0
       i=1
+      at_end=.false.
       INFINITE: do
          if(regex.ne.'')then
             if(ignorecase)then
@@ -192,18 +196,22 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
               templine=trim(clone_no_color(i))//char(10)
             endif
             if(match(templine, p%pat) .eq. YES) then
-               if(number)then
-                    write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
-               else
-                    write(stdout,'(g0)')trim(manual(i))
+               if(.not.at_end)then
+                  if(number)then
+                       write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
+                  else
+                       write(stdout,'(g0)')trim(manual(i))
+                  endif
                endif
                ilines=ilines+1
             endif
          elseif(i.gt.0)then
-            if(number)then
-               write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
-            else
-               write(stdout,'(g0)')trim(manual(i))
+            if(.not.at_end)then
+               if(number)then
+                  write(stdout,'(i0.6,1x,g0)')i,trim(manual(i))
+               else
+                  write(stdout,'(g0)')trim(manual(i))
+               endif
             endif
             ilines=ilines+1
          endif
@@ -398,6 +406,14 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              endif
                              iinf=0
                              remember='b'
+                  case('&');
+                             G_filter=paws(2:)
+                             call load_manual()
+                             if(color)manual=crayons(manual)
+                             iinf=0
+                             i=min(0,lines)
+                             remember='f'
+                             at_end=.false.
                   case('#'); number=.not.number
                              i=max(0,i-1*lines-1)
                              iinf=0
@@ -424,12 +440,14 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              call load_manual()
                              if(color)manual=crayons(manual)
                              iinf=0
+                             at_end=.false.
                              remember='f'
                   case('B'); i=0                       ! developer: toggle showblanks mode
                              showblanks=.not.showblanks
                              call load_manual()
                              if(color)manual=crayons(manual)
                              iinf=0
+                             at_end=.false.
                              remember='f'
                   case('P'); i=i-1                     ! developer: toggle prefix mode
                              i=max(0,i-1*lines+2)
@@ -437,6 +455,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              call load_manual()
                              if(color)manual=crayons(manual)
                              iinf=0
+                             at_end=.false.
                              remember='f'
                   case('c','C'); i=i-1                      ! developer: display or set colors
                              i=max(0,i-1*lines+2)
@@ -444,6 +463,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                              if(adjustl(paws(2:)).eq.'')then ! toggle color mode
                                 color=.not.color
                                 call load_manual()
+                                at_end=.false.
                                 if(color)manual=crayons(manual)
                                 i=0
                                 remember='f'
@@ -460,6 +480,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                                    write(stdout,*)'<ERROR>'//trim(iomsg)
                                    write(stdout,*)'<ERROR> INPUT="'//trim(line)
                                 else
+                                   at_end=.false.
                                    call load_manual()
                                    if(color)manual=crayons(manual)
                                    i=0
@@ -469,6 +490,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                   case ('H')
                      i=0
                      topics=['help_text']
+                     at_end=.false.
                      call load_manual()
                      if(color)manual=crayons(manual)
                      iinf=0
@@ -496,6 +518,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         if(color)manual=crayons(manual)
                         topics=['']
                      else
+                        at_end=.false.
                         call load_manual()
                         if(color)manual=crayons(manual)
                      endif
@@ -505,6 +528,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         call cribsheet()
                         if(paws.ne.'')then ! entered value at continue ...
                            topics=[adjustl(paws)]
+                           at_end=.false.
                            call load_manual()
                            if(color)manual=crayons(manual)
                         endif
@@ -517,6 +541,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         m=index(paws(:len_trim(paws)),' ')
                         if(m.eq.0)m=2
                         topics=[adjustl(paws(m:))]
+                        at_end=.false.
                         call load_manual()
                         if(color)manual=crayons(manual)
                      endif
@@ -529,6 +554,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
                         call cribsheet()
                         if(paws.ne.'')then ! entered value at continue ...
                            topics=[adjustl(paws)]
+                           at_end=.false.
                            call load_manual()
                            if(color)manual=crayons(manual)
                         endif
@@ -544,6 +570,7 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
          endif
       i=i+1
       if(i.gt.size(manual))then
+         at_end=.true.
          if(lines.gt.0)then
             i=size(manual)
             iinf=iinf+1  ! too many times, assume need to exit
@@ -551,6 +578,8 @@ namelist/fman_colors/bg,fg,prg,head,head_,fixed,output,output_
          else
             exit INFINITE
          endif
+      else
+         at_end=.false.
       endif
 
       enddo INFINITE
@@ -586,7 +615,7 @@ subroutine cribsheet()
    if(paws(1:1).eq.'X')then
    write(stdout,'(a)')[character(len=80) :: &
    & ' +------------+-----+----------------------+------+---------------------------+ ', &
-   & ' |DEVELOPER:  | C   | toggle color mode    | Cstr | change colors             | ', &
+   & ' |DEVELOPER:  | &RE | only retain matching | Cstr | change colors             | ', &
    & ' |            | C?  | show current colors  | X    | show developer help       | ', &
    & ' |            | H   | command help         | L    | load file                 | ', &
    & ' |            | V   | version information  | B    | toggle showblanks         | ', &
@@ -601,6 +630,7 @@ end subroutine cribsheet
 subroutine load_manual()
 ! use topics list to load the manual variable
 integer :: i
+integer :: ikeep
    manual=[character(len=0) ::]
    if(size(topics).eq.1)then
       if(topics(1).eq.'')then
@@ -628,6 +658,25 @@ integer :: i
       endif
       clone_no_color=manual
    enddo
+
+   if(G_filter.ne.'')then
+      if (getpat(merge(lower(G_filter),G_filter,ignorecase), filter_p%pat) .eq. ERR) then
+         stop '*fman* Illegal regex pattern specified for G_filter.'
+      endif
+      ikeep=0
+      do i=1,size(manual) ! only keep lines that match
+         if(match(trim(manual(i))//char(10), filter_p%pat) .eq. YES) then
+            ikeep=ikeep+1
+            manual(ikeep)=manual(i)
+         endif
+      enddo
+      if(ikeep.eq.0)then
+        ikeep=1
+        manual=['<WARNING>NO MATCH FOR '//G_filter//'. Enter "&" to clear filter']
+      endif
+      manual=manual(1:ikeep)
+   endif
+
 end subroutine load_manual
 
 subroutine shorttopics()
